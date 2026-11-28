@@ -7,6 +7,7 @@ import 'package:pawon_mobile/core/theme/tema_controller.dart';
 import 'package:pawon_mobile/core/theme/warna_aplikasi.dart';
 import 'package:pawon_mobile/features/auth/models/auth_user_model.dart';
 import 'package:pawon_mobile/features/auth/repositories/auth_repository.dart';
+import 'package:pawon_mobile/features/dokumen/screens/layar_dokumen_saya.dart';
 
 /// Layar Profil Petani PawonTani.
 /// Tampilan kartu bersih elegan sesuai desain Profil Petani dengan:
@@ -842,9 +843,78 @@ class _LayarProfilState extends State<LayarProfil> {
                     ),
                   ),
 
+                  const SizedBox(height: 20),
+
+                  // 5. Pengaturan Dokumen & Izin Akses
+                  _buildSectionHeader('Privasi & Dokumen Anggota', textDark),
+                  const SizedBox(height: 8),
+                  Container(
+                    decoration: BoxDecoration(
+                      color: cardBg,
+                      borderRadius: BorderRadius.circular(18),
+                      border: Border.all(color: cardBorder),
+                    ),
+                    child: Material(
+                      color: Colors.transparent,
+                      borderRadius: BorderRadius.circular(18),
+                      child: InkWell(
+                        onTap: () {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(builder: (_) => const LayarDokumenSaya()),
+                          );
+                        },
+                        borderRadius: BorderRadius.circular(18),
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                          child: Row(
+                            children: [
+                              Container(
+                                padding: const EdgeInsets.all(9),
+                                decoration: BoxDecoration(
+                                  color: isDark ? const Color(0xFF283A2E) : const Color(0xFFEDF6EE),
+                                  borderRadius: BorderRadius.circular(12),
+                                ),
+                                child: const Icon(Icons.folder_shared_outlined, size: 20, color: WarnaAplikasi.primary),
+                              ),
+                              const SizedBox(width: 14),
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      'Izin Akses Dokumen (KTP, KK, SPPT)',
+                                      style: TextStyle(
+                                        fontSize: 13.5,
+                                        fontWeight: FontWeight.w700,
+                                        color: isDark ? Colors.white : WarnaAplikasi.primaryDark,
+                                      ),
+                                    ),
+                                    const SizedBox(height: 2),
+                                    Text(
+                                      'Atur izin pengurus untuk melihat/mengunduh dokumen',
+                                      style: TextStyle(
+                                        fontSize: 11,
+                                        color: isDark ? const Color(0xFFA0B3A6) : WarnaAplikasi.textGray,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              Icon(
+                                Icons.chevron_right_rounded,
+                                color: isDark ? Colors.white54 : WarnaAplikasi.textGray,
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+
                   const SizedBox(height: 28),
 
-                  // 5. Tombol Keluar dari Akun
+                  // 6. Tombol Keluar dari Akun
                   SizedBox(
                     width: double.infinity,
                     child: OutlinedButton.icon(

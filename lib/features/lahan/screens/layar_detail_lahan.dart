@@ -2361,7 +2361,6 @@ class _LandDetailScreenState extends State<LandDetailScreen> {
         // Jika siklus aktif tersedia, seluruh informasi operasional murni bersumber dari siklus (Single Source of Truth)
         final komoditasNama = siklus.komoditasNama;
         final varietas = (siklus.varietas != null && siklus.varietas!.isNotEmpty) ? '(${siklus.varietas})' : '';
-        final musim = siklus.musimTanam;
 
         String formatDate(DateTime? date) {
           if (date == null) return '-';
@@ -2377,7 +2376,6 @@ class _LandDetailScreenState extends State<LandDetailScreen> {
         final normalSiklusBorder = isDark ? const Color(0xFF285438) : WarnaAplikasi.greenPill;
         final siklusTitleColor = isDark ? const Color(0xFF81C784) : WarnaAplikasi.primaryDark;
         final siklusKomoditasColor = isDark ? Colors.white : WarnaAplikasi.primaryDark;
-        final siklusSubColor = isDark ? const Color(0xFFA0B3A6) : WarnaAplikasi.textGray;
         final siklusMetaLabelColor = isDark ? const Color(0xFF7E9385) : WarnaAplikasi.textGrayLight;
         final siklusMetaValColor = isDark ? const Color(0xFFF1F5F2) : WarnaAplikasi.primaryDark;
         final siklusDividerColor = isDark ? const Color(0xFF2E4535) : WarnaAplikasi.borderField;
@@ -2451,11 +2449,6 @@ class _LandDetailScreenState extends State<LandDetailScreen> {
           Text(
             '$komoditasNama $varietas',
             style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold, color: siklusKomoditasColor),
-          ),
-          const SizedBox(height: 4),
-          Text(
-            'Musim Tanam: $musim',
-            style: TextStyle(fontSize: 12, color: siklusSubColor),
           ),
           Padding(
             padding: const EdgeInsets.symmetric(vertical: 10),
@@ -2660,6 +2653,16 @@ class _LandDetailScreenState extends State<LandDetailScreen> {
   // ==========================================
 
   Widget _buildRiwayatSiklusSection() {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final cardBg = isDark ? const Color(0xFF1D2420) : Colors.white;
+    final borderColor = isDark ? const Color(0xFF28332C) : WarnaAplikasi.border;
+    final titleColor = isDark ? Colors.white : WarnaAplikasi.primaryDark;
+    final subColor = isDark ? const Color(0xFFA0B3A6) : WarnaAplikasi.textGray;
+    final metaColor = isDark ? Colors.white70 : WarnaAplikasi.textGrayLight;
+    final iconBg = isDark ? const Color(0xFF283A2E) : WarnaAplikasi.bgInput;
+    final pillCountBg = isDark ? const Color(0xFF283A2E) : WarnaAplikasi.greenLight;
+    final pillCountText = isDark ? const Color(0xFF81C784) : WarnaAplikasi.primary;
+
     String formatDate(DateTime? date) {
       if (date == null) return '-';
       return '${date.day.toString().padLeft(2, '0')}/${date.month.toString().padLeft(2, '0')}/${date.year}';
@@ -2673,21 +2676,21 @@ class _LandDetailScreenState extends State<LandDetailScreen> {
           children: [
             Row(
               children: [
-                const Text(
+                Text(
                   'Riwayat Siklus Tanam',
-                  style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14, color: WarnaAplikasi.primaryDark),
+                  style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14, color: titleColor),
                 ),
                 if (_riwayatSiklus.isNotEmpty) ...[
                   const SizedBox(width: 6),
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
                     decoration: BoxDecoration(
-                      color: WarnaAplikasi.greenLight,
+                      color: pillCountBg,
                       borderRadius: BorderRadius.circular(8),
                     ),
                     child: Text(
                       '${_riwayatSiklus.length} Siklus',
-                      style: const TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: WarnaAplikasi.primary),
+                      style: TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: pillCountText),
                     ),
                   ),
                 ],
@@ -2708,22 +2711,22 @@ class _LandDetailScreenState extends State<LandDetailScreen> {
             width: double.infinity,
             padding: const EdgeInsets.all(20),
             decoration: BoxDecoration(
-              color: Colors.white,
+              color: cardBg,
               borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: WarnaAplikasi.border),
+              border: Border.all(color: borderColor),
             ),
             child: Column(
-              children: const [
-                Icon(Icons.history_edu_rounded, color: WarnaAplikasi.textGrayLight, size: 36),
-                SizedBox(height: 8),
+              children: [
+                Icon(Icons.history_edu_rounded, color: metaColor, size: 36),
+                const SizedBox(height: 8),
                 Text(
                   'Belum Ada Riwayat Siklus Tanam',
-                  style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: WarnaAplikasi.primaryDark),
+                  style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: titleColor),
                 ),
-                SizedBox(height: 4),
+                const SizedBox(height: 4),
                 Text(
                   'Riwayat siklus tanam sebelumnya akan tercatat secara otomatis di sini.',
-                  style: TextStyle(fontSize: 11, color: WarnaAplikasi.textGrayLight),
+                  style: TextStyle(fontSize: 11, color: metaColor),
                   textAlign: TextAlign.center,
                 ),
               ],
@@ -2732,15 +2735,15 @@ class _LandDetailScreenState extends State<LandDetailScreen> {
         else
           Column(
             children: _riwayatSiklus.map((siklus) {
-              Color statusBg = WarnaAplikasi.greenPill;
-              Color statusText = WarnaAplikasi.greenText;
+              Color statusBg = isDark ? const Color(0xFF1E3A2B) : WarnaAplikasi.greenPill;
+              Color statusText = isDark ? const Color(0xFF81C784) : WarnaAplikasi.greenText;
 
               if (siklus.status == 'gagal' || siklus.status == 'dibatalkan') {
-                statusBg = const Color(0xFFFEE2E2);
-                statusText = const Color(0xFFB91C1C);
+                statusBg = isDark ? const Color(0xFF442323) : const Color(0xFFFEE2E2);
+                statusText = isDark ? const Color(0xFFF87171) : const Color(0xFFB91C1C);
               } else if (siklus.status == 'selesai') {
-                statusBg = const Color(0xFFEFF6FF);
-                statusText = const Color(0xFF1D4ED8);
+                statusBg = isDark ? const Color(0xFF1E2E4A) : const Color(0xFFEFF6FF);
+                statusText = isDark ? const Color(0xFF60A5FA) : const Color(0xFF1D4ED8);
               }
 
               return InkWell(
@@ -2750,20 +2753,20 @@ class _LandDetailScreenState extends State<LandDetailScreen> {
                   margin: const EdgeInsets.only(bottom: 10),
                   padding: const EdgeInsets.all(14),
                   decoration: BoxDecoration(
-                    color: Colors.white,
+                    color: cardBg,
                     borderRadius: BorderRadius.circular(16),
-                    border: Border.all(color: WarnaAplikasi.border),
+                    border: Border.all(color: borderColor),
                   ),
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Container(
                         padding: const EdgeInsets.all(8),
-                        decoration: const BoxDecoration(
-                          color: WarnaAplikasi.bgInput,
+                        decoration: BoxDecoration(
+                          color: iconBg,
                           shape: BoxShape.circle,
                         ),
-                        child: const Icon(Icons.grass_rounded, color: WarnaAplikasi.primary, size: 18),
+                        child: Icon(Icons.grass_rounded, color: isDark ? const Color(0xFF81C784) : WarnaAplikasi.primary, size: 18),
                       ),
                       const SizedBox(width: 12),
                       Expanded(
@@ -2775,7 +2778,7 @@ class _LandDetailScreenState extends State<LandDetailScreen> {
                               children: [
                                 Text(
                                   siklus.komoditasNama,
-                                  style: const TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: WarnaAplikasi.primaryDark),
+                                  style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: titleColor),
                                 ),
                                 Container(
                                   padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
@@ -2790,23 +2793,25 @@ class _LandDetailScreenState extends State<LandDetailScreen> {
                                 ),
                               ],
                             ),
-                            const SizedBox(height: 4),
-                            Text(
-                              'Musim: ${siklus.musimTanam} ${siklus.varietas != null && siklus.varietas!.isNotEmpty ? '· ${siklus.varietas}' : ''}',
-                              style: const TextStyle(fontSize: 11, color: WarnaAplikasi.textGray),
-                            ),
+                            if (siklus.varietas != null && siklus.varietas!.isNotEmpty) ...[
+                              const SizedBox(height: 4),
+                              Text(
+                                'Varietas: ${siklus.varietas}',
+                                style: TextStyle(fontSize: 11, color: subColor),
+                              ),
+                            ],
                             const SizedBox(height: 4),
                             Row(
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
                                 Text(
                                   'Mulai: ${formatDate(siklus.tanggalMulai)} ${siklus.tanggalSelesai != null ? '· Selesai: ${formatDate(siklus.tanggalSelesai)}' : ''}',
-                                  style: const TextStyle(fontSize: 10.5, color: WarnaAplikasi.textGrayLight),
+                                  style: TextStyle(fontSize: 10.5, color: metaColor),
                                 ),
                                 if (siklus.totalPanenTon != null && siklus.totalPanenTon! > 0)
                                   Text(
                                     '${siklus.totalPanenTon} Ton',
-                                    style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: WarnaAplikasi.primary),
+                                    style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: isDark ? const Color(0xFF81C784) : WarnaAplikasi.primary),
                                   ),
                               ],
                             ),
@@ -3085,7 +3090,7 @@ class _LandDetailScreenState extends State<LandDetailScreen> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              'Komoditas: ${siklus.komoditasNama} (${siklus.musimTanam})',
+                              'Komoditas: ${siklus.komoditasNama}',
                               style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12, color: WarnaAplikasi.primaryDark),
                             ),
                             const SizedBox(height: 4),
@@ -3854,9 +3859,18 @@ class _LandDetailScreenState extends State<LandDetailScreen> {
       return '${date.day.toString().padLeft(2, '0')}/${date.month.toString().padLeft(2, '0')}/${date.year}';
     }
 
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final sheetBg = isDark ? const Color(0xFF1D2420) : Colors.white;
+    final titleColor = isDark ? Colors.white : WarnaAplikasi.primaryDark;
+    final subColor = isDark ? const Color(0xFFA0B3A6) : WarnaAplikasi.textGray;
+    final metaColor = isDark ? Colors.white70 : Colors.grey;
+    final auditBg = isDark ? const Color(0xFF283A2E) : Colors.grey.shade50;
+    final auditBorder = isDark ? const Color(0xFF28332C) : Colors.grey.shade200;
+
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
+      backgroundColor: sheetBg,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
@@ -3875,7 +3889,7 @@ class _LandDetailScreenState extends State<LandDetailScreen> {
                       height: 4,
                       margin: const EdgeInsets.only(bottom: 16),
                       decoration: BoxDecoration(
-                        color: Colors.grey.shade300,
+                        color: isDark ? const Color(0xFF28332C) : Colors.grey.shade300,
                         borderRadius: BorderRadius.circular(2),
                       ),
                     ),
@@ -3885,14 +3899,16 @@ class _LandDetailScreenState extends State<LandDetailScreen> {
                     children: [
                       Text(
                         siklus.komoditasNama,
-                        style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: WarnaAplikasi.primaryDark),
+                        style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: titleColor),
                       ),
                       Container(
                         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                         decoration: BoxDecoration(
                           color: siklus.isSelesai
-                              ? const Color(0xFFEFF6FF)
-                              : (siklus.isGagal ? const Color(0xFFFEE2E2) : Colors.grey.shade200),
+                              ? (isDark ? const Color(0xFF1E2E4A) : const Color(0xFFEFF6FF))
+                              : (siklus.isGagal
+                                  ? (isDark ? const Color(0xFF442323) : const Color(0xFFFEE2E2))
+                                  : (isDark ? const Color(0xFF283A2E) : Colors.grey.shade200)),
                           borderRadius: BorderRadius.circular(10),
                         ),
                         child: Text(
@@ -3901,28 +3917,32 @@ class _LandDetailScreenState extends State<LandDetailScreen> {
                             fontSize: 10,
                             fontWeight: FontWeight.bold,
                             color: siklus.isSelesai
-                                ? const Color(0xFF1D4ED8)
-                                : (siklus.isGagal ? const Color(0xFFB91C1C) : Colors.grey.shade700),
+                                ? (isDark ? const Color(0xFF60A5FA) : const Color(0xFF1D4ED8))
+                                : (siklus.isGagal
+                                    ? (isDark ? const Color(0xFFF87171) : const Color(0xFFB91C1C))
+                                    : (isDark ? Colors.white70 : Colors.grey.shade700)),
                           ),
                         ),
                       ),
                     ],
                   ),
-                  const SizedBox(height: 6),
-                  Text(
-                    'Musim: ${siklus.musimTanam} ${siklus.varietas != null && siklus.varietas!.isNotEmpty ? '· Varietas: ${siklus.varietas}' : ''}',
-                    style: const TextStyle(fontSize: 12, color: WarnaAplikasi.textGray),
-                  ),
-                  const Divider(height: 24),
+                  if (siklus.varietas != null && siklus.varietas!.isNotEmpty) ...[
+                    const SizedBox(height: 6),
+                    Text(
+                      'Varietas: ${siklus.varietas}',
+                      style: TextStyle(fontSize: 12, color: subColor),
+                    ),
+                  ],
+                  Divider(height: 24, color: isDark ? const Color(0xFF28332C) : null),
                   Row(
                     children: [
                       Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            const Text('Mulai Tanam', style: TextStyle(fontSize: 10, color: Colors.grey)),
+                            Text('Mulai Tanam', style: TextStyle(fontSize: 10, color: metaColor)),
                             const SizedBox(height: 2),
-                            Text(formatDate(siklus.tanggalMulai), style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
+                            Text(formatDate(siklus.tanggalMulai), style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: titleColor)),
                           ],
                         ),
                       ),
@@ -3930,9 +3950,9 @@ class _LandDetailScreenState extends State<LandDetailScreen> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            const Text('Selesai Tanam', style: TextStyle(fontSize: 10, color: Colors.grey)),
+                            Text('Selesai Tanam', style: TextStyle(fontSize: 10, color: metaColor)),
                             const SizedBox(height: 2),
-                            Text(formatDate(siklus.tanggalSelesai), style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
+                            Text(formatDate(siklus.tanggalSelesai), style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: titleColor)),
                           ],
                         ),
                       ),
@@ -3940,11 +3960,11 @@ class _LandDetailScreenState extends State<LandDetailScreen> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            const Text('Total Panen', style: TextStyle(fontSize: 10, color: Colors.grey)),
+                            Text('Total Panen', style: TextStyle(fontSize: 10, color: metaColor)),
                             const SizedBox(height: 2),
                             Text(
                               siklus.totalPanenTon != null ? '${siklus.totalPanenTon} Ton' : '-',
-                              style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: WarnaAplikasi.primaryDark),
+                              style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: isDark ? const Color(0xFF81C784) : WarnaAplikasi.primaryDark),
                             ),
                           ],
                         ),
@@ -3953,24 +3973,24 @@ class _LandDetailScreenState extends State<LandDetailScreen> {
                   ),
                   if (siklus.alasanPengakhiran != null && siklus.alasanPengakhiran!.isNotEmpty) ...[
                     const SizedBox(height: 14),
-                    const Text('Alasan Pengakhiran:', style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: Colors.grey)),
+                    Text('Alasan Pengakhiran:', style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: metaColor)),
                     const SizedBox(height: 4),
-                    Text(siklus.alasanPengakhiran!, style: const TextStyle(fontSize: 12, color: Colors.black87)),
+                    Text(siklus.alasanPengakhiran!, style: TextStyle(fontSize: 12, color: titleColor)),
                   ],
                   if (siklus.diverifikasiOleh != null) ...[
                     const SizedBox(height: 10),
                     Text(
                       'Diverifikasi oleh: ${siklus.diverifikasiOleh} ${siklus.catatanVerifikasi != null ? "(${siklus.catatanVerifikasi})" : ""}',
-                      style: const TextStyle(fontSize: 11, fontStyle: FontStyle.italic, color: Colors.grey),
+                      style: TextStyle(fontSize: 11, fontStyle: FontStyle.italic, color: metaColor),
                     ),
                   ],
-                  const Divider(height: 24),
-                  const Text('Jejak Audit & Riwayat Pengakhiran', style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: WarnaAplikasi.primaryDark)),
+                  Divider(height: 24, color: isDark ? const Color(0xFF28332C) : null),
+                  Text('Jejak Audit & Riwayat Pengakhiran', style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: titleColor)),
                   const SizedBox(height: 8),
                   if (siklus.riwayatPengakhiran.isEmpty)
-                    const Padding(
-                      padding: EdgeInsets.symmetric(vertical: 8),
-                      child: Text('Tidak ada riwayat catatan audit.', style: TextStyle(fontSize: 11, color: Colors.grey)),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 8),
+                      child: Text('Tidak ada riwayat catatan audit.', style: TextStyle(fontSize: 11, color: metaColor)),
                     )
                   else
                     Column(
@@ -3979,9 +3999,9 @@ class _LandDetailScreenState extends State<LandDetailScreen> {
                           margin: const EdgeInsets.only(bottom: 8),
                           padding: const EdgeInsets.all(10),
                           decoration: BoxDecoration(
-                            color: Colors.grey.shade50,
+                            color: auditBg,
                             borderRadius: BorderRadius.circular(10),
-                            border: Border.all(color: Colors.grey.shade200),
+                            border: Border.all(color: auditBorder),
                           ),
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
@@ -3991,26 +4011,26 @@ class _LandDetailScreenState extends State<LandDetailScreen> {
                                 children: [
                                   Text(
                                     r.aksi?.toUpperCase() ?? 'CATATAN',
-                                    style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: WarnaAplikasi.primary),
+                                    style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: isDark ? const Color(0xFF81C784) : WarnaAplikasi.primary),
                                   ),
                                   Text(
                                     formatDate(r.createdAt),
-                                    style: const TextStyle(fontSize: 10, color: Colors.grey),
+                                    style: TextStyle(fontSize: 10, color: metaColor),
                                   ),
                                 ],
                               ),
                               const SizedBox(height: 2),
                               Text(
                                 '${r.statusSebelumnya ?? '-'} ➔ ${r.statusSesudahnya ?? '-'}',
-                                style: const TextStyle(fontSize: 10.5, fontWeight: FontWeight.w600, color: Colors.black54),
+                                style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.w600, color: metaColor),
                               ),
                               if (r.alasan != null && r.alasan!.isNotEmpty) ...[
                                 const SizedBox(height: 2),
-                                Text('Alasan: ${r.alasan}', style: const TextStyle(fontSize: 11, color: Colors.black87)),
+                                Text('Alasan: ${r.alasan}', style: TextStyle(fontSize: 11, color: titleColor)),
                               ],
                               if (r.catatanVerifikasi != null && r.catatanVerifikasi!.isNotEmpty) ...[
                                 const SizedBox(height: 2),
-                                Text('Catatan: ${r.catatanVerifikasi} (${r.verifikatorNama ?? "Pengurus"})', style: const TextStyle(fontSize: 10.5, fontStyle: FontStyle.italic, color: Colors.grey)),
+                                Text('Catatan: ${r.catatanVerifikasi} (${r.verifikatorNama ?? "Pengurus"})', style: TextStyle(fontSize: 10.5, fontStyle: FontStyle.italic, color: metaColor)),
                               ],
                             ],
                           ),
@@ -4086,8 +4106,6 @@ class _FormMulaiSiklusSheetState extends State<_FormMulaiSiklusSheet> {
 
   String? _selectedKomoditasId;
   final TextEditingController _varietasController = TextEditingController();
-  final TextEditingController _musimTanamController = TextEditingController(text: 'MT 1 - 2026');
-  final TextEditingController _targetPanenController = TextEditingController();
 
   DateTime _tanggalMulai = DateTime.now();
   DateTime? _estimasiPanen;
@@ -4102,6 +4120,8 @@ class _FormMulaiSiklusSheetState extends State<_FormMulaiSiklusSheet> {
     _initKomoditasSelection();
     if (_komoditasList.isEmpty) {
       _loadKomoditas();
+    } else {
+      _autoCalculateEstimasi();
     }
   }
 
@@ -4111,6 +4131,17 @@ class _FormMulaiSiklusSheetState extends State<_FormMulaiSiklusSheet> {
     } else if (_komoditasList.isNotEmpty) {
       _selectedKomoditasId = _komoditasList.first.id;
     }
+    _autoCalculateEstimasi();
+  }
+
+  void _autoCalculateEstimasi() {
+    if (_selectedKomoditasId == null) return;
+    final komoditas = _komoditasList.firstWhere(
+      (k) => k.id == _selectedKomoditasId,
+      orElse: () => _komoditasList.first,
+    );
+    final umurHari = komoditas.umurPanenHari ?? 90;
+    _estimasiPanen = _tanggalMulai.add(Duration(days: umurHari));
   }
 
   Future<void> _loadKomoditas() async {
@@ -4134,9 +4165,153 @@ class _FormMulaiSiklusSheetState extends State<_FormMulaiSiklusSheet> {
   @override
   void dispose() {
     _varietasController.dispose();
-    _musimTanamController.dispose();
-    _targetPanenController.dispose();
     super.dispose();
+  }
+
+  Future<void> _pilihKomoditasDenganPencarian() async {
+    final searchController = TextEditingController();
+    List<ItemKomoditas> filtered = List.from(_komoditasList);
+
+    final selected = await showModalBottomSheet<ItemKomoditas>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (ctx) {
+        return StatefulBuilder(
+          builder: (modalCtx, setModalState) {
+            final isDark = Theme.of(ctx).brightness == Brightness.dark;
+            final sheetBg = isDark ? const Color(0xFF1D2420) : Colors.white;
+            final textCol = isDark ? Colors.white : WarnaAplikasi.primaryDark;
+            final fieldBorder = isDark ? const Color(0xFF28332C) : WarnaAplikasi.border;
+
+            return Container(
+              height: MediaQuery.of(ctx).size.height * 0.75,
+              decoration: BoxDecoration(
+                color: sheetBg,
+                borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+              ),
+              padding: const EdgeInsets.fromLTRB(20, 16, 20, 20),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Center(
+                    child: Container(
+                      width: 40,
+                      height: 4,
+                      decoration: BoxDecoration(
+                        color: Colors.grey.shade300,
+                        borderRadius: BorderRadius.circular(2),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text('Pilih Komoditas', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: textCol)),
+                      IconButton(
+                        icon: const Icon(Icons.close, size: 20),
+                        onPressed: () => Navigator.pop(modalCtx),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 12),
+                  TextField(
+                    controller: searchController,
+                    autofocus: false,
+                    style: TextStyle(fontSize: 13, color: textCol),
+                    decoration: InputDecoration(
+                      hintText: 'Cari nama komoditas atau kategori...',
+                      hintStyle: TextStyle(fontSize: 12, color: Colors.grey.shade400),
+                      prefixIcon: const Icon(Icons.search, size: 18, color: WarnaAplikasi.primary),
+                      suffixIcon: searchController.text.isNotEmpty
+                          ? IconButton(
+                              icon: const Icon(Icons.clear, size: 18),
+                              onPressed: () {
+                                searchController.clear();
+                                setModalState(() => filtered = List.from(_komoditasList));
+                              },
+                            )
+                          : null,
+                      contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                      border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide(color: fieldBorder)),
+                      enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide(color: fieldBorder)),
+                      filled: true,
+                      fillColor: isDark ? const Color(0xFF232D26) : WarnaAplikasi.bgInput,
+                    ),
+                    onChanged: (query) {
+                      setModalState(() {
+                        final q = query.toLowerCase().trim();
+                        filtered = _komoditasList.where((k) {
+                          return k.nama.toLowerCase().contains(q) || k.kategori.toLowerCase().contains(q);
+                        }).toList();
+                      });
+                    },
+                  ),
+                  const SizedBox(height: 12),
+                  Expanded(
+                    child: filtered.isEmpty
+                        ? Center(
+                            child: Text(
+                              'Komoditas tidak ditemukan.',
+                              style: TextStyle(fontSize: 12, color: Colors.grey.shade500),
+                            ),
+                          )
+                        : ListView.separated(
+                            itemCount: filtered.length,
+                            separatorBuilder: (_, __) => Divider(height: 1, color: isDark ? const Color(0xFF28332C) : Colors.grey.shade200),
+                            itemBuilder: (_, idx) {
+                              final k = filtered[idx];
+                              final isSelected = k.id == _selectedKomoditasId;
+                              final icon = _getKategoriIcon(k.kategori);
+
+                              return ListTile(
+                                dense: true,
+                                contentPadding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                                leading: Container(
+                                  width: 36,
+                                  height: 36,
+                                  decoration: BoxDecoration(
+                                    color: isSelected ? WarnaAplikasi.bgLightGreen : (isDark ? const Color(0xFF283A2E) : const Color(0xFFF1F5F2)),
+                                    borderRadius: BorderRadius.circular(10),
+                                  ),
+                                  alignment: Alignment.center,
+                                  child: Text(icon, style: const TextStyle(fontSize: 18)),
+                                ),
+                                title: Text(
+                                  k.nama,
+                                  style: TextStyle(
+                                    fontSize: 13,
+                                    fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
+                                    color: isSelected ? WarnaAplikasi.primary : textCol,
+                                  ),
+                                ),
+                                subtitle: Text(
+                                  '${k.kategori} · Umur: ${k.umurPanenHari ?? 90} Hari',
+                                  style: TextStyle(fontSize: 11, color: Colors.grey.shade500),
+                                ),
+                                trailing: isSelected
+                                    ? const Icon(Icons.check_circle_rounded, color: WarnaAplikasi.primary, size: 20)
+                                    : null,
+                                onTap: () => Navigator.pop(modalCtx, k),
+                              );
+                            },
+                          ),
+                  ),
+                ],
+              ),
+            );
+          },
+        );
+      },
+    );
+
+    if (selected != null) {
+      setState(() {
+        _selectedKomoditasId = selected.id;
+        _autoCalculateEstimasi();
+      });
+    }
   }
 
   Future<void> _pickTanggalMulai() async {
@@ -4155,9 +4330,7 @@ class _FormMulaiSiklusSheetState extends State<_FormMulaiSiklusSheet> {
     if (picked != null) {
       setState(() {
         _tanggalMulai = picked;
-        if (_estimasiPanen != null && _estimasiPanen!.isBefore(_tanggalMulai)) {
-          _estimasiPanen = null;
-        }
+        _autoCalculateEstimasi();
       });
     }
   }
@@ -4196,12 +4369,9 @@ class _FormMulaiSiklusSheetState extends State<_FormMulaiSiklusSheet> {
       'id_lahan': widget.lahan.id,
       'id_komoditas': _selectedKomoditasId,
       'varietas': _varietasController.text.trim().isNotEmpty ? _varietasController.text.trim() : null,
-      'musim_tanam': _musimTanamController.text.trim(),
       'tanggal_mulai': '${_tanggalMulai.year}-${_tanggalMulai.month.toString().padLeft(2, '0')}-${_tanggalMulai.day.toString().padLeft(2, '0')}',
       if (_estimasiPanen != null)
         'estimasi_panen': '${_estimasiPanen!.year}-${_estimasiPanen!.month.toString().padLeft(2, '0')}-${_estimasiPanen!.day.toString().padLeft(2, '0')}',
-      if (_targetPanenController.text.trim().isNotEmpty)
-        'target_panen_ton': double.tryParse(_targetPanenController.text.trim()),
     };
 
     try {
@@ -4280,7 +4450,7 @@ class _FormMulaiSiklusSheetState extends State<_FormMulaiSiklusSheet> {
                 ],
               ),
               const Text(
-                'Catat data awal komoditas dan musim tanam untuk memulai masa tanam aktif pada petak ini.',
+                'Pilih komoditas untuk memulai masa penanaman aktif pada petak lahan ini.',
                 style: TextStyle(fontSize: 11.5, color: WarnaAplikasi.textGrayLight, height: 1.3),
               ),
               if (_errorMessage != null) ...[
@@ -4308,7 +4478,7 @@ class _FormMulaiSiklusSheetState extends State<_FormMulaiSiklusSheet> {
               ],
               const SizedBox(height: 16),
 
-              // Dropdown Komoditas
+              // Pemilihan Komoditas dengan Pencarian
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
@@ -4347,63 +4517,47 @@ class _FormMulaiSiklusSheetState extends State<_FormMulaiSiklusSheet> {
                   ),
                 )
               else
-                DropdownButtonFormField<String>(
-                  key: ValueKey(_selectedKomoditasId ?? 'komoditas_dropdown'),
-                  initialValue: _selectedKomoditasId,
-                  isExpanded: true,
-                  decoration: InputDecoration(
-                    contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: const BorderSide(color: WarnaAplikasi.border)),
-                    enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: const BorderSide(color: WarnaAplikasi.border)),
-                    filled: true,
-                    fillColor: WarnaAplikasi.bgInput,
-                  ),
-                  selectedItemBuilder: (context) {
-                    return _komoditasList.map((k) {
-                      final icon = _getKategoriIcon(k.kategori);
-                      return Align(
-                        alignment: Alignment.centerLeft,
-                        child: Text(
-                          '$icon ${k.nama} (${k.kategori})',
-                          style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: WarnaAplikasi.primaryDark),
-                          overflow: TextOverflow.ellipsis,
+                Builder(
+                  builder: (context) {
+                    final currentKom = _selectedKomoditasId != null
+                        ? _komoditasList.firstWhere(
+                            (k) => k.id == _selectedKomoditasId,
+                            orElse: () => _komoditasList.first,
+                          )
+                        : null;
+                    final icon = currentKom != null ? _getKategoriIcon(currentKom.kategori) : '🌱';
+
+                    return InkWell(
+                      onTap: _pilihKomoditasDenganPencarian,
+                      borderRadius: BorderRadius.circular(12),
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                        decoration: BoxDecoration(
+                          color: WarnaAplikasi.bgInput,
+                          borderRadius: BorderRadius.circular(12),
+                          border: Border.all(color: WarnaAplikasi.border),
                         ),
-                      );
-                    }).toList();
-                  },
-                  items: _komoditasList.map((k) {
-                    final icon = _getKategoriIcon(k.kategori);
-                    return DropdownMenuItem<String>(
-                      value: k.id,
-                      child: Row(
-                        children: [
-                          Text(icon, style: const TextStyle(fontSize: 14)),
-                          const SizedBox(width: 8),
-                          Expanded(
-                            child: Text(
-                              k.nama,
-                              style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w500),
-                              overflow: TextOverflow.ellipsis,
+                        child: Row(
+                          children: [
+                            Text(icon, style: const TextStyle(fontSize: 16)),
+                            const SizedBox(width: 10),
+                            Expanded(
+                              child: Text(
+                                currentKom != null ? '${currentKom.nama} (${currentKom.kategori})' : 'Pilih Komoditas...',
+                                style: TextStyle(
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.w600,
+                                  color: currentKom != null ? WarnaAplikasi.primaryDark : WarnaAplikasi.textGrayLight,
+                                ),
+                                overflow: TextOverflow.ellipsis,
+                              ),
                             ),
-                          ),
-                          const SizedBox(width: 4),
-                          Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                            decoration: BoxDecoration(
-                              color: WarnaAplikasi.bgLightGreen,
-                              borderRadius: BorderRadius.circular(6),
-                            ),
-                            child: Text(
-                              k.kategori,
-                              style: const TextStyle(fontSize: 10, color: WarnaAplikasi.primaryDark, fontWeight: FontWeight.w500),
-                            ),
-                          ),
-                        ],
+                            const Icon(Icons.search_rounded, size: 18, color: WarnaAplikasi.primary),
+                          ],
+                        ),
                       ),
                     );
-                  }).toList(),
-                  onChanged: (val) => setState(() => _selectedKomoditasId = val),
-                  validator: (val) => val == null ? 'Komoditas wajib dipilih' : null,
+                  },
                 ),
               const SizedBox(height: 14),
 
@@ -4424,25 +4578,7 @@ class _FormMulaiSiklusSheetState extends State<_FormMulaiSiklusSheet> {
               ),
               const SizedBox(height: 14),
 
-              // TextField Musim Tanam
-              const Text('Musim Tanam *', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: WarnaAplikasi.primaryDark)),
-              const SizedBox(height: 6),
-              TextFormField(
-                controller: _musimTanamController,
-                decoration: InputDecoration(
-                  hintText: 'Contoh: MT 1 - 2026',
-                  hintStyle: const TextStyle(fontSize: 12, color: WarnaAplikasi.textGrayLight),
-                  contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: const BorderSide(color: WarnaAplikasi.border)),
-                  enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: const BorderSide(color: WarnaAplikasi.border)),
-                  filled: true,
-                  fillColor: WarnaAplikasi.bgInput,
-                ),
-                validator: (val) => (val == null || val.trim().isEmpty) ? 'Musim tanam wajib diisi' : null,
-              ),
-              const SizedBox(height: 14),
-
-              // Row Tanggal Mulai & Estimasi Panen
+              // Row Tanggal Mulai & Estimasi Panen Otomatis
               Row(
                 children: [
                   Expanded(
@@ -4483,7 +4619,13 @@ class _FormMulaiSiklusSheetState extends State<_FormMulaiSiklusSheet> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Text('Estimasi Panen', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: WarnaAplikasi.primaryDark)),
+                        Row(
+                          children: const [
+                            Text('Estimasi Panen', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: WarnaAplikasi.primaryDark)),
+                            SizedBox(width: 4),
+                            Text('(Otomatis)', style: TextStyle(fontSize: 10, color: WarnaAplikasi.primary, fontWeight: FontWeight.w600)),
+                          ],
+                        ),
                         const SizedBox(height: 6),
                         InkWell(
                           onTap: _pickEstimasiPanen,
@@ -4491,9 +4633,9 @@ class _FormMulaiSiklusSheetState extends State<_FormMulaiSiklusSheet> {
                           child: Container(
                             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
                             decoration: BoxDecoration(
-                              color: WarnaAplikasi.bgInput,
+                              color: WarnaAplikasi.bgLightGreen.withValues(alpha: 0.4),
                               borderRadius: BorderRadius.circular(12),
-                              border: Border.all(color: WarnaAplikasi.border),
+                              border: Border.all(color: WarnaAplikasi.greenPill),
                             ),
                             child: Row(
                               children: [
@@ -4504,7 +4646,7 @@ class _FormMulaiSiklusSheetState extends State<_FormMulaiSiklusSheet> {
                                     formatDate(_estimasiPanen),
                                     style: TextStyle(
                                       fontSize: 12,
-                                      fontWeight: FontWeight.w600,
+                                      fontWeight: FontWeight.bold,
                                       color: _estimasiPanen != null ? WarnaAplikasi.primaryDark : WarnaAplikasi.textGrayLight,
                                     ),
                                   ),
@@ -4517,24 +4659,6 @@ class _FormMulaiSiklusSheetState extends State<_FormMulaiSiklusSheet> {
                     ),
                   ),
                 ],
-              ),
-              const SizedBox(height: 14),
-
-              // TextField Target Panen Ton
-              const Text('Target Hasil Panen (Ton - Opsional)', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: WarnaAplikasi.primaryDark)),
-              const SizedBox(height: 6),
-              TextFormField(
-                controller: _targetPanenController,
-                keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                decoration: InputDecoration(
-                  hintText: 'Contoh: 5.5',
-                  hintStyle: const TextStyle(fontSize: 12, color: WarnaAplikasi.textGrayLight),
-                  contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: const BorderSide(color: WarnaAplikasi.border)),
-                  enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: const BorderSide(color: WarnaAplikasi.border)),
-                  filled: true,
-                  fillColor: WarnaAplikasi.bgInput,
-                ),
               ),
               const SizedBox(height: 20),
 

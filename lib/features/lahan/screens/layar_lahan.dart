@@ -737,40 +737,40 @@ class _LandScreenState extends State<LandScreen> {
                                   ],
                                 ),
                                 child: Row(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
                                     ClipRRect(
                                       borderRadius: BorderRadius.circular(12),
                                       child: item.fotoLahan != null && item.fotoLahan!.isNotEmpty
                                           ? Image.network(
                                               item.fotoLahan!,
-                                              width: 80,
-                                              height: 80,
+                                              width: 76,
+                                              height: 76,
                                               fit: BoxFit.cover,
                                               errorBuilder: (_, _, _) => Container(
-                                                width: 80,
-                                                height: 80,
+                                                width: 76,
+                                                height: 76,
                                                 color: isDark ? const Color(0xFF283A2E) : WarnaAplikasi.greenLight,
-                                                child: const Icon(Icons.agriculture_rounded, color: WarnaAplikasi.primary, size: 30),
+                                                child: const Icon(Icons.agriculture_rounded, color: WarnaAplikasi.primary, size: 28),
                                               ),
                                             )
                                           : Container(
-                                              width: 80,
-                                              height: 80,
+                                              width: 76,
+                                              height: 76,
                                               color: isDark ? const Color(0xFF283A2E) : WarnaAplikasi.greenLight,
-                                              child: const Icon(Icons.agriculture_rounded, color: WarnaAplikasi.primary, size: 30),
+                                              child: const Icon(Icons.agriculture_rounded, color: WarnaAplikasi.primary, size: 28),
                                             ),
                                     ),
                                     const SizedBox(width: 12),
                                     Expanded(
                                       child: Column(
                                         crossAxisAlignment: CrossAxisAlignment.start,
+                                        mainAxisAlignment: MainAxisAlignment.center,
                                         children: [
                                           Container(
-                                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                                             decoration: BoxDecoration(
                                               color: tagColor,
-                                              borderRadius: BorderRadius.circular(12),
+                                              borderRadius: BorderRadius.circular(10),
                                             ),
                                             child: Row(
                                               mainAxisSize: MainAxisSize.min,
@@ -781,42 +781,59 @@ class _LandScreenState extends State<LandScreen> {
                                               ],
                                             ),
                                           ),
-                                          const SizedBox(height: 6),
-                                          Text(item.nama, style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14, color: isDark ? const Color(0xFFF1F5F2) : WarnaAplikasi.primaryDark)),
-                                          const SizedBox(height: 4),
+                                          const SizedBox(height: 5),
+                                          Text(
+                                            item.nama,
+                                            style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14, color: isDark ? const Color(0xFFF1F5F2) : WarnaAplikasi.primaryDark),
+                                            maxLines: 1,
+                                            overflow: TextOverflow.ellipsis,
+                                          ),
+                                          const SizedBox(height: 3),
                                           Row(
                                             children: [
                                               Icon(Icons.location_on_outlined, size: 12, color: isDark ? const Color(0xFFA0B3A6) : WarnaAplikasi.textGrayLight),
                                               const SizedBox(width: 4),
-                                              Expanded(child: Text(item.lokasi, style: TextStyle(fontSize: 11, color: isDark ? const Color(0xFFA0B3A6) : WarnaAplikasi.primaryLight), overflow: TextOverflow.ellipsis)),
+                                              Expanded(
+                                                child: Text(
+                                                  item.lokasi,
+                                                  style: TextStyle(fontSize: 11, color: isDark ? const Color(0xFFA0B3A6) : WarnaAplikasi.primaryLight),
+                                                  overflow: TextOverflow.ellipsis,
+                                                ),
+                                              ),
                                             ],
                                           ),
-                                          const SizedBox(height: 6),
+                                          const SizedBox(height: 4),
                                           Row(
                                             children: [
                                               Icon(Icons.wb_sunny_outlined, size: 12, color: isDark ? const Color(0xFFA0B3A6) : WarnaAplikasi.primaryLight),
                                               const SizedBox(width: 4),
-                                              Text('${item.luas.toStringAsFixed(1).replaceAll('.', ',')} Ha', style: TextStyle(fontSize: 11, color: isDark ? const Color(0xFFE2E9E4) : WarnaAplikasi.textDarkGreen)),
-                                              const SizedBox(width: 10),
-                                              Icon(Icons.eco_outlined, size: 12, color: isDark ? const Color(0xFFA0B3A6) : WarnaAplikasi.primaryLight),
-                                              const SizedBox(width: 4),
-                                              Expanded(
-                                                child: Text(
-                                                  item.komoditas,
-                                                  style: TextStyle(fontSize: 11, color: isDark ? const Color(0xFFE2E9E4) : WarnaAplikasi.textDarkGreen),
-                                                  overflow: TextOverflow.ellipsis,
-                                                ),
+                                              Text(
+                                                '${item.luas.toStringAsFixed(1).replaceAll('.', ',')} Ha',
+                                                style: TextStyle(fontSize: 11, color: isDark ? const Color(0xFFE2E9E4) : WarnaAplikasi.textDarkGreen),
                                               ),
+                                              if (item.komoditas.isNotEmpty) ...[
+                                                const SizedBox(width: 8),
+                                                Icon(Icons.eco_outlined, size: 12, color: isDark ? const Color(0xFFA0B3A6) : WarnaAplikasi.primaryLight),
+                                                const SizedBox(width: 3),
+                                                Flexible(
+                                                  child: Text(
+                                                    item.komoditas,
+                                                    style: TextStyle(fontSize: 11, color: isDark ? const Color(0xFFE2E9E4) : WarnaAplikasi.textDarkGreen),
+                                                    overflow: TextOverflow.ellipsis,
+                                                  ),
+                                                ),
+                                              ],
                                             ],
                                           ),
                                         ],
                                       ),
                                     ),
                                     const SizedBox(width: 8),
-                                    // Kolom Aksi Sisi Kanan: Edit (atas) & Hapus (bawah)
+                                    // Dua Kotak Tombol Terpisah: Edit (atas) & Hapus (bawah)
                                     Column(
                                       mainAxisSize: MainAxisSize.min,
                                       children: [
+                                        // Kotak Tombol Ubah Lahan
                                         Material(
                                           color: Colors.transparent,
                                           child: InkWell(
@@ -833,6 +850,7 @@ class _LandScreenState extends State<LandScreen> {
                                                   width: 1,
                                                 ),
                                               ),
+                                              alignment: Alignment.center,
                                               child: Icon(
                                                 Icons.edit_outlined,
                                                 size: 18,
@@ -842,6 +860,7 @@ class _LandScreenState extends State<LandScreen> {
                                           ),
                                         ),
                                         const SizedBox(height: 8),
+                                        // Kotak Tombol Hapus Lahan
                                         Material(
                                           color: Colors.transparent,
                                           child: InkWell(
@@ -858,6 +877,7 @@ class _LandScreenState extends State<LandScreen> {
                                                   width: 1,
                                                 ),
                                               ),
+                                              alignment: Alignment.center,
                                               child: const Icon(
                                                 Icons.delete_outline_rounded,
                                                 size: 18,

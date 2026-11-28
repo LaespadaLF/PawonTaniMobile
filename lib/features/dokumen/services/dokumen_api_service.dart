@@ -16,11 +16,20 @@ class DokumenApiService {
     );
   }
 
-  /// Mengunggah dokumen identitas KTP atau KK
-  Future<ApiResponse<dynamic>> uploadIdentity(String jenis, String filePath) async {
-    final fileName = filePath.split(RegExp(r'[/\\]')).last;
+  /// Mengunggah dokumen identitas KTP atau KK (Mendukung Web dengan bytes dan Mobile dengan path)
+  Future<ApiResponse<dynamic>> uploadIdentity(
+    String jenis, {
+    String? filePath,
+    List<int>? fileBytes,
+    String? fileName,
+  }) async {
+    final name = fileName ?? (filePath != null ? filePath.split(RegExp(r'[/\\]')).last : 'dokumen_${jenis.toLowerCase()}.jpg');
+    final MultipartFile multipartFile = fileBytes != null
+        ? MultipartFile.fromBytes(fileBytes, filename: name)
+        : await MultipartFile.fromFile(filePath!, filename: name);
+
     final formData = FormData.fromMap({
-      'file': await MultipartFile.fromFile(filePath, filename: fileName),
+      'file': multipartFile,
     });
 
     return _client.post<dynamic>(
@@ -69,5 +78,18 @@ class DokumenApiService {
       '/documents/permissions/$idIzin/revoke',
       fromJson: (data) => data,
     );
+  }
+
+  /// Mengambil data biner (bytes) dokumen identitas (KTP/KK) untuk preview di aplikasi
+  Future<List<int>?> downloadIdentityBytes(String jenis) async {
+    try {
+      final response = await _client.rawDio.get<List<int>>(
+        '/documents/identity/$jenis',
+        options: Options(responseType: ResponseType.bytes),
+      );
+      return response.data;
+    } catch (_) {
+      return null;
+    }
   }
 }

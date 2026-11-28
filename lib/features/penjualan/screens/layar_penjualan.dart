@@ -1240,7 +1240,7 @@ class _PenjualanScreenState extends State<PenjualanScreen>
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(
-                'Referensi Harga Pasar Banyumas',
+                'Referensi Harga Pasar',
                 style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: titleColor),
               ),
               const Icon(Icons.trending_up, size: 16, color: _primaryGreen),
