@@ -49,7 +49,7 @@ class _EditHarvestScreenState extends State<EditHarvestScreen> {
   final TextEditingController _wasteController = TextEditingController();
 
   int _selectedHarvestMethod = 0;
-  // Controller biaya/harga dihapus
+  late TextEditingController _harvestCostController;
   late TextEditingController _notesController;
 
   final List<Uint8List> _selectedPhotoBytesList = [];
@@ -70,6 +70,9 @@ class _EditHarvestScreenState extends State<EditHarvestScreen> {
     _harvestTime = widget.item.harvestTime;
 
     _weightController = TextEditingController(text: widget.item.weightKg.toInt().toString());
+    _harvestCostController = TextEditingController(
+      text: widget.item.harvestCost > 0 ? widget.item.harvestCost.toInt().toString() : '',
+    );
     _notesController = TextEditingController(text: widget.item.fieldNotes);
 
     _moistureController.text = widget.item.moisturePercent.toString();
@@ -90,6 +93,7 @@ class _EditHarvestScreenState extends State<EditHarvestScreen> {
   void dispose() {
     _varietasController.dispose();
     _weightController.dispose();
+    _harvestCostController.dispose();
     _notesController.dispose();
     _moistureController.dispose();
     _wholeGrainController.dispose();
@@ -228,7 +232,7 @@ class _EditHarvestScreenState extends State<EditHarvestScreen> {
       'persen_butir_utuh': double.tryParse(_wholeGrainController.text) ?? widget.item.wholeGrainPercent,
       'persen_hampa_kotoran': double.tryParse(_wasteController.text) ?? widget.item.wastePercent,
       'metode_panen': harvestMethod,
-      'biaya_panen': 0.0,
+      'biaya_panen': double.tryParse(_harvestCostController.text.replaceAll('.', '').replaceAll(',', '').trim()) ?? 0.0,
       'keterangan_tenaga_kerja': '',
       'harga_per_kg': 0.0,
       'catatan': _notesController.text.trim(),
@@ -791,6 +795,18 @@ class _EditHarvestScreenState extends State<EditHarvestScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          const Text('Biaya Petik / Pemanenan (Opsional)', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: WarnaAplikasi.textDarkGreen)),
+          const SizedBox(height: 8),
+          TextField(
+            controller: _harvestCostController,
+            keyboardType: TextInputType.number,
+            decoration: const InputDecoration(
+              border: OutlineInputBorder(),
+              prefixText: 'Rp ',
+              hintText: '0',
+            ),
+          ),
+          const SizedBox(height: 14),
           const Text('Catatan Lapangan', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: WarnaAplikasi.textDarkGreen)),
           const SizedBox(height: 8),
           TextField(

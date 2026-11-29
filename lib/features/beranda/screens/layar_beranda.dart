@@ -24,6 +24,8 @@ import 'package:pawon_mobile/features/notifikasi/screens/layar_daftar_notifikasi
 import 'package:pawon_mobile/features/panen/screens/layar_detail_panen.dart';
 import 'package:pawon_mobile/features/panen/services/panen_api_service.dart';
 import 'package:pawon_mobile/features/beranda/screens/layar_kalender_tanam.dart';
+import 'package:pawon_mobile/features/keuangan/screens/layar_rekap_keuangan.dart';
+import 'package:pawon_mobile/features/keuangan/screens/layar_stok_saprotan.dart';
 import 'package:pawon_mobile/features/profil/screens/layar_profil.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -223,7 +225,6 @@ class _HomeScreenState extends State<HomeScreen> {
                   onKomoditasTap: () => widget.onNavigateTab?.call(1),
                   onPanenTap: () => widget.onNavigateTab?.call(3),
                   onPenjualanTap: () => widget.onNavigateTab?.call(2), // Buka Aktivitas
-                  onKondisiTap: () => _showConditionDetailModal(context),
                 ),
                 const SizedBox(height: 20),
 
@@ -274,6 +275,13 @@ class _HomeScreenState extends State<HomeScreen> {
                     );
                   },
                   onPenjualan: () => widget.onNavigateTab?.call(4),
+                  onStokSaprotan: () {
+                    Navigator.of(context).push(
+                      MaterialPageRoute(
+                        builder: (context) => const LayarStokSaprotan(),
+                      ),
+                    );
+                  },
                 ),
                 const SizedBox(height: 20),
 
@@ -690,73 +698,6 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  void _showConditionDetailModal(BuildContext context) {
-    final stat = _data?.statistik;
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final sheetBg = isDark ? const Color(0xFF1D2420) : Colors.white;
-    final titleColor = isDark ? const Color(0xFFF1F5F2) : WarnaAplikasi.primaryDark;
-    final subColor = isDark ? const Color(0xFFA0B3A6) : WarnaAplikasi.textGray;
-    final dragColor = isDark ? const Color(0xFF3B4A40) : WarnaAplikasi.borderPale;
-
-    showModalBottomSheet(
-      context: context,
-      backgroundColor: sheetBg,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-      ),
-      builder: (context) {
-        return Padding(
-          padding: const EdgeInsets.fromLTRB(24, 20, 24, 30),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Center(
-                child: Container(
-                  width: 40,
-                  height: 4,
-                  decoration: BoxDecoration(
-                    color: dragColor,
-                    borderRadius: BorderRadius.circular(2),
-                  ),
-                ),
-              ),
-              const SizedBox(height: 20),
-              Text(
-                'Status Lahan Pertanian',
-                style: TextStyle(
-                  fontSize: 18,
-                  fontWeight: FontWeight.w700,
-                  color: titleColor,
-                ),
-              ),
-              const SizedBox(height: 12),
-              Text(
-                'Saat ini Anda memiliki ${stat?.lahanAktif ?? 0} petak lahan yang aktif ditanami dari total ${stat?.totalLahan ?? 0} lahan terdaftar.',
-                style: TextStyle(fontSize: 13.5, color: subColor, height: 1.4),
-              ),
-              const SizedBox(height: 20),
-              SizedBox(
-                width: double.infinity,
-                child: ElevatedButton(
-                  onPressed: () => Navigator.pop(context),
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: WarnaAplikasi.primary,
-                    foregroundColor: Colors.white,
-                    elevation: 0,
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
-                    padding: const EdgeInsets.symmetric(vertical: 14),
-                  ),
-                  child: const Text('Tutup', style: TextStyle(fontWeight: FontWeight.bold)),
-                ),
-              ),
-            ],
-          ),
-        );
-      },
-    );
-  }
-
   void _showNotificationsModal(BuildContext context) {
     // Seketika bersihkan/tandai notifikasi telah dilihat saat tombol lonceng dipencet
     NotifikasiRepository.instance.markAllAsRead();
@@ -786,44 +727,65 @@ class _HomeScreenState extends State<HomeScreen> {
 
     showModalBottomSheet(
       context: context,
+      isScrollControlled: true,
       backgroundColor: sheetBg,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
-      builder: (context) => Container(
-        padding: const EdgeInsets.all(24),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text('Menu Aksi Cepat', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: titleColor)),
-            const SizedBox(height: 16),
-            ListTile(
-              leading: Icon(Icons.add_location_alt_outlined, color: iconColor),
-              title: Text('Tambah Lahan Baru', style: TextStyle(color: titleColor)),
-              onTap: () {
-                Navigator.pop(context);
-                Navigator.push(context, MaterialPageRoute(builder: (_) => const AddLandScreen()));
-              },
-            ),
-            ListTile(
-              leading: Icon(Icons.edit_calendar_outlined, color: iconColor),
-              title: Text('Catat Aktivitas Tanam', style: TextStyle(color: titleColor)),
-              onTap: () {
-                Navigator.pop(context);
-                Navigator.push(context, MaterialPageRoute(builder: (_) => RecordActivityScreen(onSave: (_) {})));
-              },
-            ),
-            ListTile(
-              leading: Icon(Icons.calendar_month_rounded, color: iconColor),
-              title: Text('Kalender Musim Tanam & Agronomi', style: TextStyle(color: titleColor)),
-              subtitle: Text('Panduan fase budidaya & rekomendasi pekan ini', style: TextStyle(fontSize: 11.5, color: subColor)),
-              onTap: () {
-                Navigator.pop(context);
-                Navigator.push(context, MaterialPageRoute(builder: (_) => const LayarKalenderTanam()));
-              },
-            ),
-          ],
+      builder: (context) => SafeArea(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text('Menu Aksi Cepat', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: titleColor)),
+              const SizedBox(height: 16),
+              ListTile(
+                leading: Icon(Icons.add_location_alt_outlined, color: iconColor),
+                title: Text('Tambah Lahan Baru', style: TextStyle(color: titleColor)),
+                onTap: () {
+                  Navigator.pop(context);
+                  Navigator.push(context, MaterialPageRoute(builder: (_) => const AddLandScreen()));
+                },
+              ),
+              ListTile(
+                leading: Icon(Icons.edit_calendar_outlined, color: iconColor),
+                title: Text('Catat Aktivitas Tanam', style: TextStyle(color: titleColor)),
+                onTap: () {
+                  Navigator.pop(context);
+                  Navigator.push(context, MaterialPageRoute(builder: (_) => RecordActivityScreen(onSave: (_) {})));
+                },
+              ),
+              ListTile(
+                leading: Icon(Icons.calendar_month_rounded, color: iconColor),
+                title: Text('Kalender Musim Tanam & Agronomi', style: TextStyle(color: titleColor)),
+                subtitle: Text('Panduan fase budidaya & rekomendasi pekan ini', style: TextStyle(fontSize: 11.5, color: subColor)),
+                onTap: () {
+                  Navigator.pop(context);
+                  Navigator.push(context, MaterialPageRoute(builder: (_) => const LayarKalenderTanam()));
+                },
+              ),
+              ListTile(
+                leading: Icon(Icons.inventory_2_outlined, color: iconColor),
+                title: Text('Stok Saprotan (Pupuk, Bibit, Obat)', style: TextStyle(color: titleColor)),
+                subtitle: Text('Catat pembelian & pantau sisa stok bahan tani', style: TextStyle(fontSize: 11.5, color: subColor)),
+                onTap: () {
+                  Navigator.pop(context);
+                  Navigator.push(context, MaterialPageRoute(builder: (_) => const LayarStokSaprotan()));
+                },
+              ),
+              ListTile(
+                leading: Icon(Icons.account_balance_wallet_outlined, color: iconColor),
+                title: Text('Rekap Keuangan Usaha Tani', style: TextStyle(color: titleColor)),
+                subtitle: Text('Ringkasan pemasukan, biaya terpakai & laba bersih', style: TextStyle(fontSize: 11.5, color: subColor)),
+                onTap: () {
+                  Navigator.pop(context);
+                  Navigator.push(context, MaterialPageRoute(builder: (_) => const LayarRekapKeuangan()));
+                },
+              ),
+            ],
+          ),
         ),
       ),
     );

@@ -264,11 +264,7 @@ class _HarvestDetailScreenState extends State<HarvestDetailScreen> {
                     _buildHeroHarvestCard(),
                     const SizedBox(height: 14),
 
-                    // 3. Financial & Quality Stats Card
-                    _buildStatsCard(),
-                    const SizedBox(height: 14),
-
-                    // 4. Informasi Lahan & Panen
+                    // 3. Informasi Lahan & Panen
                     _buildLahanPanenInfoCard(),
                     const SizedBox(height: 14),
 
@@ -782,82 +778,6 @@ class _HarvestDetailScreenState extends State<HarvestDetailScreen> {
     );
   }
 
-  Widget _buildStatsCard() {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final cardBg = isDark ? const Color(0xFF1D2420) : Colors.white;
-    final borderColor = isDark ? const Color(0xFF28332C) : WarnaAplikasi.borderField;
-    final titleColor = isDark ? const Color(0xFFF1F5F2) : WarnaAplikasi.primaryDark;
-    final subtitleColor = isDark ? const Color(0xFFA0B3A6) : WarnaAplikasi.textGray;
-
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: cardBg,
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: borderColor),
-      ),
-      child: Column(
-        children: [
-          // Row 1: Estimasi Nilai Panen & Harga per kg
-          Row(
-            children: [
-              Container(
-                width: 36,
-                height: 36,
-                decoration: BoxDecoration(
-                  color: isDark ? const Color(0xFF243328) : WarnaAplikasi.bgSuccessLight2,
-                  borderRadius: BorderRadius.circular(10),
-                ),
-                child: Icon(
-                  Icons.monetization_on_outlined,
-                  color: isDark ? const Color(0xFF81C784) : WarnaAplikasi.primary,
-                  size: 20,
-                ),
-              ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'Estimasi Nilai Panen',
-                      style: TextStyle(fontSize: 11, color: subtitleColor),
-                    ),
-                    Text(
-                      'Rp ${_formatCurrency(_currentItem.estimatedValue)}',
-                      style: TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w800,
-                        color: titleColor,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.end,
-                children: [
-                  Text(
-                    'Harga Jual / Kg',
-                    style: TextStyle(fontSize: 10.5, color: subtitleColor),
-                  ),
-                  Text(
-                    'Rp ${_formatCurrency(_currentItem.pricePerKg)} / kg',
-                    style: TextStyle(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w700,
-                      color: isDark ? const Color(0xFF81C784) : WarnaAplikasi.textDarkGreen,
-                    ),
-                  ),
-                ],
-              ),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-
   Widget _buildLahanPanenInfoCard() {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final cardBg = isDark ? const Color(0xFF1D2420) : Colors.white;
@@ -897,23 +817,6 @@ class _HarvestDetailScreenState extends State<HarvestDetailScreen> {
                       ),
                     ),
                   ],
-                ),
-              ),
-              const SizedBox(width: 8),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                decoration: BoxDecoration(
-                  color: isDark ? const Color(0xFF243328) : WarnaAplikasi.bgPaleGreen2,
-                  borderRadius: BorderRadius.circular(10),
-                  border: Border.all(color: isDark ? const Color(0xFF2E4033) : WarnaAplikasi.greenPill),
-                ),
-                child: Text(
-                  'Musim MT-1 2023/2024',
-                  style: TextStyle(
-                    fontSize: 9.5,
-                    fontWeight: FontWeight.w600,
-                    color: isDark ? const Color(0xFF81C784) : WarnaAplikasi.primary,
-                  ),
                 ),
               ),
             ],

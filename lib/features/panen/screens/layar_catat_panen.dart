@@ -70,6 +70,9 @@ class _RecordHarvestScreenState extends State<RecordHarvestScreen> {
   // Metode Pemanenan (0: Mesin Combine Harvester, 1: Manual)
   int _selectedHarvestMethod = 0;
 
+  // Biaya Petik / Pemanenan (Opsional)
+  final TextEditingController _harvestCostController = TextEditingController();
+
   // Catatan Lapangan
   final TextEditingController _notesController = TextEditingController();
 
@@ -100,6 +103,7 @@ class _RecordHarvestScreenState extends State<RecordHarvestScreen> {
     _moistureController.dispose();
     _wholeGrainController.dispose();
     _wasteController.dispose();
+    _harvestCostController.dispose();
     _notesController.dispose();
     super.dispose();
   }
@@ -355,7 +359,7 @@ class _RecordHarvestScreenState extends State<RecordHarvestScreen> {
       'persen_butir_utuh': double.tryParse(_wholeGrainController.text) ?? 95.0,
       'persen_hampa_kotoran': double.tryParse(_wasteController.text) ?? 2.0,
       'metode_panen': harvestMethod,
-      'biaya_panen': 0.0,
+      'biaya_panen': double.tryParse(_harvestCostController.text.replaceAll('.', '').replaceAll(',', '').trim()) ?? 0.0,
       'keterangan_tenaga_kerja': '',
       'harga_per_kg': 0.0,
       'catatan': _notesController.text.trim(),
@@ -1112,6 +1116,31 @@ class _RecordHarvestScreenState extends State<RecordHarvestScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
+        _buildFieldLabel('Biaya Petik / Pemanenan (Opsional)'),
+        const SizedBox(height: 8),
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+          decoration: BoxDecoration(
+            color: cardBg,
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(color: borderColor),
+          ),
+          child: TextField(
+            controller: _harvestCostController,
+            keyboardType: TextInputType.number,
+            style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: titleColor),
+            decoration: InputDecoration(
+              prefixText: 'Rp ',
+              prefixStyle: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: titleColor),
+              hintText: '0 (Contoh: 350000)',
+              hintStyle: TextStyle(fontSize: 11.5, color: hintColor),
+              border: InputBorder.none,
+              isDense: true,
+              contentPadding: EdgeInsets.zero,
+            ),
+          ),
+        ),
+        const SizedBox(height: 14),
         _buildFieldLabel('Catatan Lapangan Tambahan'),
         const SizedBox(height: 8),
         Container(

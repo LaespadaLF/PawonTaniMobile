@@ -20,6 +20,7 @@ class _ActivityScreenState extends State<ActivityScreen> {
   final AktivitasApiService _aktivitasService = AktivitasApiService();
 
   String _selectedFilter = 'Semua';
+  String _selectedConditionFilter = 'Semua';
   String _selectedSort = 'Terbaru';
 
   List<PlantActivityItem> _activities = [];
@@ -60,12 +61,16 @@ class _ActivityScreenState extends State<ActivityScreen> {
   List<PlantActivityItem> get _filteredActivities {
     var list = _activities;
     if (_selectedFilter != 'Semua') {
+      list = list.where((item) {
+        if (_selectedFilter == 'Pembibitan') {
+          return item.category == ActivityCategory.pembibitan;
+        }
+        return item.category.label.toLowerCase() == _selectedFilter.toLowerCase();
+      }).toList();
+    }
+    if (_selectedConditionFilter != 'Semua') {
       list = list
-          .where(
-            (item) =>
-                item.category.label.toLowerCase() ==
-                _selectedFilter.toLowerCase(),
-          )
+          .where((item) => item.condition.label.toLowerCase() == _selectedConditionFilter.toLowerCase())
           .toList();
     }
     if (_selectedSort == 'Terlama') {
@@ -156,11 +161,18 @@ class _ActivityScreenState extends State<ActivityScreen> {
     final filterOptions = [
       'Semua',
       'Pemupukan',
+      'Pembibitan',
       'Penyiraman',
       'Pengairan',
       'Penyemprotan',
       'Penyiangan',
       'Pemangkasan',
+    ];
+    final conditionFilterOptions = [
+      'Semua',
+      'Sehat',
+      'Perlu Perhatian',
+      'Terserang Hama/Penyakit',
     ];
 
     final isDark = Theme.of(context).brightness == Brightness.dark;
@@ -267,7 +279,16 @@ class _ActivityScreenState extends State<ActivityScreen> {
                   _buildSummaryBanner(),
                   const SizedBox(height: 16),
 
-                  // Filter Chips
+                  // Kelompok 1: Filter Jenis Aktivitas
+                  Text(
+                    'Jenis Aktivitas',
+                    style: TextStyle(
+                      fontSize: 11.5,
+                      fontWeight: FontWeight.w700,
+                      color: isDark ? const Color(0xFFA0B3A6) : WarnaAplikasi.textGray,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
                   SizedBox(
                     height: 36,
                     child: ListView.separated(
@@ -297,6 +318,61 @@ class _ActivityScreenState extends State<ActivityScreen> {
                             child: Center(
                               child: Text(
                                 filter,
+                                style: TextStyle(
+                                  fontSize: 12,
+                                  fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
+                                  color: isSelected
+                                      ? Colors.white
+                                      : (isDark ? const Color(0xFFA0B3A6) : WarnaAplikasi.dialogText),
+                                ),
+                              ),
+                            ),
+                          ),
+                        );
+                      },
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+
+                  // Kelompok 2: Filter Kondisi Tanaman
+                  Text(
+                    'Kondisi Tanaman',
+                    style: TextStyle(
+                      fontSize: 11.5,
+                      fontWeight: FontWeight.w700,
+                      color: isDark ? const Color(0xFFA0B3A6) : WarnaAplikasi.textGray,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  SizedBox(
+                    height: 36,
+                    child: ListView.separated(
+                      scrollDirection: Axis.horizontal,
+                      clipBehavior: Clip.none,
+                      itemCount: conditionFilterOptions.length,
+                      separatorBuilder: (context, index) => const SizedBox(width: 8),
+                      itemBuilder: (context, index) {
+                        final cond = conditionFilterOptions[index];
+                        final isSelected = _selectedConditionFilter == cond;
+                        return InkWell(
+                          onTap: () => setState(() => _selectedConditionFilter = cond),
+                          borderRadius: BorderRadius.circular(20),
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                            decoration: BoxDecoration(
+                              color: isSelected
+                                  ? WarnaAplikasi.primary
+                                  : (isDark ? const Color(0xFF1D2420) : Colors.white),
+                              borderRadius: BorderRadius.circular(20),
+                              border: Border.all(
+                                color: isSelected
+                                    ? WarnaAplikasi.primary
+                                    : (isDark ? const Color(0xFF28332C) : WarnaAplikasi.borderField),
+                              ),
+                            ),
+                            child: Center(
+                              child: Text(
+                                cond,
                                 style: TextStyle(
                                   fontSize: 12,
                                   fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,

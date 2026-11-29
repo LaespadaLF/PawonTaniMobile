@@ -7,6 +7,7 @@ class HomeQuickActionsSection extends StatelessWidget {
   final VoidCallback? onCatatAktivitas;
   final VoidCallback? onCatatPanen;
   final VoidCallback? onPenjualan;
+  final VoidCallback? onStokSaprotan;
 
   const HomeQuickActionsSection({
     super.key,
@@ -15,6 +16,7 @@ class HomeQuickActionsSection extends StatelessWidget {
     this.onCatatAktivitas,
     this.onCatatPanen,
     this.onPenjualan,
+    this.onStokSaprotan,
   });
 
   @override
@@ -61,7 +63,7 @@ class HomeQuickActionsSection extends StatelessWidget {
         ),
         const SizedBox(height: 12),
 
-        // Action Buttons Row
+        // Action Buttons Grid (Baris 1: 3 tombol, Baris 2: 2 tombol)
         Row(
           children: [
             Expanded(
@@ -87,7 +89,11 @@ class HomeQuickActionsSection extends StatelessWidget {
                 onTap: onCatatPanen,
               ),
             ),
-            const SizedBox(width: 10),
+          ],
+        ),
+        const SizedBox(height: 10),
+        Row(
+          children: [
             Expanded(
               child: _QuickActionButton(
                 icon: Icons.storefront_outlined,
@@ -95,6 +101,16 @@ class HomeQuickActionsSection extends StatelessWidget {
                 onTap: onPenjualan,
               ),
             ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: _QuickActionButton(
+                icon: Icons.inventory_2_outlined,
+                label: 'Stok\nSaprotan',
+                onTap: onStokSaprotan,
+              ),
+            ),
+            const SizedBox(width: 10),
+            const Expanded(child: SizedBox.shrink()),
           ],
         ),
       ],

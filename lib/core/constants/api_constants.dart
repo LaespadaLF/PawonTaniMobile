@@ -83,6 +83,11 @@ class ApiConstants {
   static const String marketplaceProdukEndpoint = '/marketplace/produk';
   static const String penjualanEndpoint = '/penjualan';
 
+  // --- Endpoint Rute Saprotan & Rekap Keuangan ---
+  static const String saprotanEndpoint = '/saprotan';
+  static const String saprotanPembelianEndpoint = '/saprotan/pembelian';
+  static const String keuanganRekapEndpoint = '/keuangan/rekap';
+
   // --- Endpoint Rute Notifikasi ---
   static const String notifikasiEndpoint = '/notifikasi';
   static const String notifikasiUnreadCountEndpoint = '/notifikasi/unread-count';

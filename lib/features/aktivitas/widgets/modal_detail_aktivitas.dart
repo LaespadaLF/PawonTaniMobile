@@ -151,6 +151,24 @@ class ModalDetailAktivitas extends StatelessWidget {
                       const SizedBox(height: 10),
                       _buildDetailRow(context, Icons.crop_free_rounded, 'Luas & Komoditas', item.blockArea),
                     ],
+                    if (item.namaSaprotan != null && item.namaSaprotan!.isNotEmpty) ...[
+                      const SizedBox(height: 10),
+                      _buildDetailRow(
+                        context,
+                        Icons.inventory_2_outlined,
+                        'Bahan Terpakai',
+                        '${item.namaSaprotan} (${item.jumlahPakai ?? 0} ${item.satuanSaprotan ?? ''})'.trim(),
+                      ),
+                    ],
+                    if (item.biaya != null && item.biaya! > 0) ...[
+                      const SizedBox(height: 10),
+                      _buildDetailRow(
+                        context,
+                        Icons.payments_outlined,
+                        'Biaya Aktivitas',
+                        'Rp ${item.biaya!.round().toString().replaceAllMapped(RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'), (m) => '${m[1]}.')}',
+                      ),
+                    ],
                   ],
                 ),
               ),

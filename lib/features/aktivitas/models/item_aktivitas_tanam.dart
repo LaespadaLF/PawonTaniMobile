@@ -2,6 +2,7 @@ import 'package:pawon_mobile/core/constants/api_constants.dart';
 
 enum ActivityCategory {
   pemupukan,
+  pembibitan,
   penyiraman,
   pengairan,
   penyemprotan,
@@ -12,6 +13,8 @@ enum ActivityCategory {
     switch (this) {
       case ActivityCategory.pemupukan:
         return 'Pemupukan';
+      case ActivityCategory.pembibitan:
+        return 'Pembibitan / Tanam';
       case ActivityCategory.penyiraman:
         return 'Penyiraman';
       case ActivityCategory.pengairan:
@@ -93,6 +96,10 @@ class PlantActivityItem {
   final int? dayNumber;
   final String? lahanId;
   final String? idSiklus;
+  final String? idSaprotan;
+  final double? jumlahPakai;
+  final String? namaSaprotan;
+  final String? satuanSaprotan;
   final double? biaya;
 
   bool get isLegacy => idSiklus == null || idSiklus!.isEmpty;
@@ -113,6 +120,10 @@ class PlantActivityItem {
     this.dayNumber,
     this.lahanId,
     this.idSiklus,
+    this.idSaprotan,
+    this.jumlahPakai,
+    this.namaSaprotan,
+    this.satuanSaprotan,
     this.biaya,
   });
 
@@ -158,6 +169,10 @@ class PlantActivityItem {
     final dayNumber = int.tryParse((json['day_number'] ?? json['dayNumber'] ?? json['hari_setelah_tanam'])?.toString() ?? '');
     final lahanId = (json['id_lahan'] ?? json['lahan_id'])?.toString();
     final idSiklus = (json['id_siklus'] ?? json['siklus_id'] ?? json['siklus']?['id_siklus'])?.toString();
+    final idSaprotan = json['id_saprotan']?.toString();
+    final jumlahPakai = double.tryParse((json['jumlah_pakai'])?.toString() ?? '');
+    final namaSaprotan = json['saprotan'] is Map ? json['saprotan']['nama_barang']?.toString() : null;
+    final satuanSaprotan = json['saprotan'] is Map ? json['saprotan']['satuan']?.toString() : null;
     final biaya = double.tryParse((json['biaya'])?.toString() ?? '');
 
     return PlantActivityItem(
@@ -176,6 +191,10 @@ class PlantActivityItem {
       dayNumber: dayNumber,
       lahanId: lahanId,
       idSiklus: idSiklus,
+      idSaprotan: idSaprotan,
+      jumlahPakai: jumlahPakai,
+      namaSaprotan: namaSaprotan,
+      satuanSaprotan: satuanSaprotan,
       biaya: biaya,
     );
   }

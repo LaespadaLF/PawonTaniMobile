@@ -8,7 +8,6 @@ class HomeFarmSummarySection extends StatelessWidget {
   final VoidCallback? onKomoditasTap;
   final VoidCallback? onPanenTap;
   final VoidCallback? onPenjualanTap;
-  final VoidCallback? onKondisiTap;
   final BerandaStatistikModel? statistik;
 
   const HomeFarmSummarySection({
@@ -18,7 +17,6 @@ class HomeFarmSummarySection extends StatelessWidget {
     this.onKomoditasTap,
     this.onPanenTap,
     this.onPenjualanTap,
-    this.onKondisiTap,
     this.statistik,
   });
 
@@ -145,10 +143,6 @@ class HomeFarmSummarySection extends StatelessWidget {
             ),
           ],
         ),
-        const SizedBox(height: 12),
-
-        // Full-width Card: Kondisi Pertanian
-        _ConditionCard(onTap: onKondisiTap),
       ],
     );
   }
@@ -267,79 +261,6 @@ class _StatCard extends StatelessWidget {
             ),
           ),
         ),
-      ),
-    );
-  }
-}
-
-class _ConditionCard extends StatelessWidget {
-  final VoidCallback? onTap;
-
-  const _ConditionCard({this.onTap});
-
-  @override
-  Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final boxBg = isDark ? const Color(0xFF1E2820) : WarnaAplikasi.greenLight;
-    final titleColor = isDark ? Colors.white : WarnaAplikasi.primaryDark;
-    final subColor = isDark ? Colors.grey.shade400 : WarnaAplikasi.textGray;
-
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-      decoration: BoxDecoration(
-        color: boxBg,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(
-          color: isDark ? const Color(0xFF2C3E32) : WarnaAplikasi.primary.withValues(alpha: 0.15),
-          width: 1,
-        ),
-      ),
-      child: Row(
-        children: [
-          Container(
-            width: 36,
-            height: 36,
-            decoration: BoxDecoration(
-              color: WarnaAplikasi.primary,
-              borderRadius: BorderRadius.circular(10),
-            ),
-            child: const Icon(
-              Icons.check_circle_outline_rounded,
-              color: Colors.white,
-              size: 20,
-            ),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'Kondisi Pertanian Baik',
-                  style: TextStyle(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w700,
-                    color: titleColor,
-                  ),
-                ),
-                const SizedBox(height: 1),
-                Text(
-                  'Semua lahan terpantau normal dan aktif.',
-                  style: TextStyle(
-                    fontSize: 11,
-                    color: subColor,
-                  ),
-                ),
-              ],
-            ),
-          ),
-          if (onTap != null)
-            IconButton(
-              icon: Icon(Icons.info_outline_rounded, size: 18, color: isDark ? WarnaAplikasi.accentGreen : WarnaAplikasi.primary),
-              onPressed: onTap,
-            ),
-        ],
       ),
     );
   }

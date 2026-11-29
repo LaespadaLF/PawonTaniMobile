@@ -253,7 +253,7 @@ class PanenPdfService {
               pw.Table(
                 border: pw.TableBorder.all(color: grayBorder, width: 0.5),
                 children: [
-                  _buildTableRow('Lokasi Lahan', item.location, 'Musim Tanam', item.season),
+                  _buildTableRow('Lokasi Lahan', item.location, 'Luas Dipanen', item.blockArea),
                   _buildTableRow('Blok & Luas Panen', item.blockArea.isNotEmpty ? item.blockArea : '-', 'Tanggal Panen', item.date),
                   _buildTableRow('Metode Panen', item.harvestMethod, 'Waktu Panen', item.harvestTime),
                 ],
@@ -274,21 +274,15 @@ class PanenPdfService {
 
               pw.SizedBox(height: 12),
 
-              // 6. Estimasi Finansial & Biaya
-              _buildSectionHeader('III. ESTIMASI NILAI & BIAYA PANEN', primaryGreen),
+              // 6. Biaya Pemanenan
+              _buildSectionHeader('III. BIAYA PEMANENAN', primaryGreen),
               pw.SizedBox(height: 6),
               pw.Table(
                 border: pw.TableBorder.all(color: grayBorder, width: 0.5),
                 children: [
                   _buildTableRow(
-                    'Estimasi Harga / Kg',
-                    'Rp ${_formatCurrency(item.pricePerKg)}',
-                    'Biaya Pemanenan',
+                    'Biaya Petik / Pemanenan',
                     'Rp ${_formatCurrency(item.harvestCost)}',
-                  ),
-                  _buildTableRow(
-                    'Total Estimasi Nilai Panen',
-                    'Rp ${_formatCurrency(item.estimatedValue)}',
                     'Keterangan Tenaga Kerja',
                     item.costWorkers.isNotEmpty ? item.costWorkers : '-',
                   ),

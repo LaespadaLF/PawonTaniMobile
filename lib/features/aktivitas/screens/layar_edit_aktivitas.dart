@@ -7,6 +7,8 @@ import 'package:pawon_mobile/core/widgets/pawon_form_header.dart';
 import 'package:pawon_mobile/features/aktivitas/models/item_aktivitas_tanam.dart';
 import 'package:pawon_mobile/features/aktivitas/services/aktivitas_api_service.dart';
 import 'package:pawon_mobile/features/aktivitas/widgets/dialog_hapus_aktivitas.dart';
+import 'package:pawon_mobile/features/keuangan/models/saprotan_model.dart';
+import 'package:pawon_mobile/features/keuangan/services/keuangan_api_service.dart';
 import 'package:pawon_mobile/features/lahan/models/item_lahan.dart';
 import 'package:pawon_mobile/features/lahan/services/lahan_api_service.dart';
 
@@ -42,6 +44,13 @@ class _EditActivityScreenState extends State<EditActivityScreen> {
   late PlantCondition _selectedCondition;
   late TextEditingController _notesController;
 
+  // Saprotan & Biaya (Opsi B)
+  final KeuanganApiService _keuanganService = KeuanganApiService();
+  List<StokSaprotanItem> _stokSaprotanList = [];
+  StokSaprotanItem? _selectedSaprotan;
+  late TextEditingController _jumlahPakaiController;
+  late TextEditingController _biayaManualController;
+
   final List<String> _keptOldPhotos = [];
   final List<Uint8List> _selectedPhotoBytesList = [];
   final List<String> _selectedPhotoNamesList = [];
@@ -52,6 +61,16 @@ class _EditActivityScreenState extends State<EditActivityScreen> {
     _selectedCategory = widget.item.category;
     _selectedCondition = widget.item.condition;
     _notesController = TextEditingController(text: widget.item.notes);
+    _jumlahPakaiController = TextEditingController(
+      text: widget.item.jumlahPakai != null && widget.item.jumlahPakai! > 0
+          ? widget.item.jumlahPakai.toString()
+          : '',
+    );
+    _biayaManualController = TextEditingController(
+      text: (widget.item.idSaprotan == null && widget.item.biaya != null && widget.item.biaya! > 0)
+          ? widget.item.biaya!.toInt().toString()
+          : '',
+    );
     _keptOldPhotos.clear();
     for (final p in widget.item.photos) {
       if (p.trim().isNotEmpty && !_keptOldPhotos.contains(p)) {
@@ -69,11 +88,53 @@ class _EditActivityScreenState extends State<EditActivityScreen> {
     _selectedTime = TimeOfDay.now();
 
     _fetchLahanList();
+    _fetchSaprotanList();
+  }
+
+  List<StokSaprotanItem> get _filteredSaprotanList {
+    final targetKat = switch (_selectedCategory) {
+      ActivityCategory.pemupukan => 'pupuk',
+      ActivityCategory.pembibitan => 'bibit',
+      ActivityCategory.penyemprotan => 'obat',
+      _ => 'lainnya',
+    };
+    return _stokSaprotanList.where((s) => s.kategori.toLowerCase() == targetKat).toList();
+  }
+
+  bool get _showSaprotanDropdown =>
+      _selectedCategory == ActivityCategory.pemupukan ||
+      _selectedCategory == ActivityCategory.pembibitan ||
+      _selectedCategory == ActivityCategory.penyemprotan ||
+      _filteredSaprotanList.isNotEmpty;
+
+  Future<void> _fetchSaprotanList() async {
+    try {
+      final res = await _keuanganService.getSaprotanOverview();
+      if (!mounted || !res.success || res.data == null) return;
+      final list = res.data!.stok
+          .where((s) => s.stokTersedia > 0 || s.idSaprotan == widget.item.idSaprotan)
+          .toList();
+      StokSaprotanItem? matched;
+      if (widget.item.idSaprotan != null) {
+        for (final s in list) {
+          if (s.idSaprotan == widget.item.idSaprotan) {
+            matched = s;
+            break;
+          }
+        }
+      }
+      setState(() {
+        _stokSaprotanList = list;
+        _selectedSaprotan = matched;
+      });
+    } catch (_) {}
   }
 
   @override
   void dispose() {
     _notesController.dispose();
+    _jumlahPakaiController.dispose();
+    _biayaManualController.dispose();
     super.dispose();
   }
 
@@ -258,6 +319,13 @@ class _EditActivityScreenState extends State<EditActivityScreen> {
         'waktu': _formatTime(_selectedTime),
         'catatan': _notesController.text.trim(),
         'existing_photos': List<String>.from(_keptOldPhotos),
+        if (_selectedSaprotan != null) ...{
+          'id_saprotan': _selectedSaprotan!.idSaprotan,
+          'jumlah_pakai': double.tryParse(_jumlahPakaiController.text.replaceAll(',', '.')) ?? 0,
+        } else ...{
+          'id_saprotan': null,
+          'biaya': double.tryParse(_biayaManualController.text.replaceAll('.', '').replaceAll(',', '').trim()) ?? 0,
+        },
       };
 
       if (_selectedItemLahan != null) {
@@ -554,7 +622,14 @@ class _EditActivityScreenState extends State<EditActivityScreen> {
                 return ChoiceChip(
                   label: Text(cat.label),
                   selected: isSelected,
-                  onSelected: (_) => setState(() => _selectedCategory = cat),
+                  onSelected: (_) => setState(() {
+                    _selectedCategory = cat;
+                    if (_selectedSaprotan != null &&
+                        !_filteredSaprotanList.any((s) => s.idSaprotan == _selectedSaprotan!.idSaprotan)) {
+                      _selectedSaprotan = null;
+                      _jumlahPakaiController.clear();
+                    }
+                  }),
                   selectedColor: WarnaAplikasi.primary,
                   backgroundColor: cardBg,
                   labelStyle: TextStyle(
@@ -602,6 +677,92 @@ class _EditActivityScreenState extends State<EditActivityScreen> {
               iconBg: const Color(0xFFFEE2E2),
               title: 'Terserang Hama/Penyakit',
               subtitle: 'Gejala wereng, ulat, blast atau bercak coklat tampak jelas',
+            ),
+            const SizedBox(height: 20),
+
+            // 4b. Pemakaian Stok Saprotan / Biaya (Opsional)
+            _buildFieldLabel('Pemakaian Stok Bahan / Biaya (Opsional)'),
+            const SizedBox(height: 8),
+            Container(
+              padding: const EdgeInsets.all(14),
+              decoration: BoxDecoration(
+                color: cardBg,
+                borderRadius: BorderRadius.circular(14),
+                border: Border.all(color: borderColor),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  if (_showSaprotanDropdown) ...[
+                    DropdownButtonFormField<StokSaprotanItem?>(
+                      key: ValueKey('saprotan_edit_${_selectedCategory.name}'),
+                      initialValue: _filteredSaprotanList.any((s) => s.idSaprotan == _selectedSaprotan?.idSaprotan)
+                          ? _selectedSaprotan
+                          : null,
+                      dropdownColor: cardBg,
+                      isExpanded: true,
+                      style: TextStyle(fontSize: 13, color: titleColor),
+                      decoration: InputDecoration(
+                        labelText: _selectedCategory == ActivityCategory.pemupukan
+                            ? 'Ambil dari Stok Pupuk'
+                            : _selectedCategory == ActivityCategory.pembibitan
+                                ? 'Ambil dari Stok Bibit'
+                                : _selectedCategory == ActivityCategory.penyemprotan
+                                    ? 'Ambil dari Stok Obat'
+                                    : 'Ambil dari Stok Lainnya',
+                        labelStyle: TextStyle(fontSize: 12, color: subtitleColor),
+                        border: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: BorderSide(color: borderColor)),
+                        enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: BorderSide(color: borderColor)),
+                        contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                      ),
+                      items: [
+                        const DropdownMenuItem<StokSaprotanItem?>(
+                          value: null,
+                          child: Text('Tidak pakai stok / Input biaya manual'),
+                        ),
+                        ..._filteredSaprotanList.map((s) => DropdownMenuItem<StokSaprotanItem?>(
+                              value: s,
+                              child: Text('${s.namaBarang} (Sisa: ${s.stokTersedia} ${s.satuan})'),
+                            )),
+                      ],
+                      onChanged: (val) => setState(() => _selectedSaprotan = val),
+                    ),
+                    const SizedBox(height: 10),
+                  ],
+                  if (_selectedSaprotan != null) ...[
+                    TextField(
+                      controller: _jumlahPakaiController,
+                      keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                      style: TextStyle(fontSize: 13, color: titleColor),
+                      onChanged: (_) => setState(() {}),
+                      decoration: InputDecoration(
+                        labelText: 'Jumlah Pakai (${_selectedSaprotan!.satuan})',
+                        border: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: BorderSide(color: borderColor)),
+                        enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: BorderSide(color: borderColor)),
+                        contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                      ),
+                    ),
+                    const SizedBox(height: 6),
+                    Text(
+                      'Estimasi biaya terpakai: Rp ${((double.tryParse(_jumlahPakaiController.text.replaceAll(',', '.')) ?? 0) * _selectedSaprotan!.hargaRataPerUnit).round()}',
+                      style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w600, color: WarnaAplikasi.primary),
+                    ),
+                  ] else
+                    TextField(
+                      controller: _biayaManualController,
+                      keyboardType: TextInputType.number,
+                      style: TextStyle(fontSize: 13, color: titleColor),
+                      decoration: InputDecoration(
+                        labelText: 'Biaya Tenaga Kerja / Operasional Lainnya (Rp)',
+                        prefixText: 'Rp ',
+                        hintText: '0 (Opsional)',
+                        border: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: BorderSide(color: borderColor)),
+                        enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: BorderSide(color: borderColor)),
+                        contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                      ),
+                    ),
+                ],
+              ),
             ),
             const SizedBox(height: 20),
 
