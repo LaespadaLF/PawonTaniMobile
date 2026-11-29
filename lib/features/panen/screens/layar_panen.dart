@@ -66,7 +66,7 @@ class _HarvestScreenState extends State<HarvestScreen> {
     for (final item in _harvestItems) {
       final name = item.title.trim().isNotEmpty
           ? item.title.trim()
-          : (item.cropType == CropType.jagung ? 'Jagung' : 'Padi');
+          : item.displayKomoditas;
       breakdown[name] = (breakdown[name] ?? 0.0) + item.weightTon;
     }
     return breakdown;

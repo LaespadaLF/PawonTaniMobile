@@ -224,7 +224,7 @@ class HomeLatestHarvestSection extends StatelessWidget {
                             child: Text(
                               harvest.title.isNotEmpty
                                   ? harvest.title
-                                  : harvest.cropType.displayName,
+                                  : harvest.displayKomoditas,
                               style: TextStyle(
                                 fontSize: 14.5,
                                 fontWeight: FontWeight.w700,
@@ -257,7 +257,7 @@ class HomeLatestHarvestSection extends StatelessWidget {
                       ),
                       const SizedBox(height: 3),
                       Text(
-                        '${harvest.cropType.displayName} • ${harvest.location}',
+                        '${harvest.displayKomoditas} • ${harvest.location}',
                         style: TextStyle(
                           fontSize: 11.5,
                           fontWeight: FontWeight.w500,

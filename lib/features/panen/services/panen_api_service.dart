@@ -214,7 +214,7 @@ class PanenApiService {
         }
         if (cropType != null && cropType.isNotEmpty && cropType != 'Semua') {
           filtered = filtered
-              .where((i) => i.cropType.displayName.toLowerCase() == cropType.toLowerCase())
+              .where((i) => i.displayKomoditas.toLowerCase() == cropType.toLowerCase())
               .toList();
         }
 

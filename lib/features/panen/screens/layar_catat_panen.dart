@@ -48,6 +48,7 @@ class _RecordHarvestScreenState extends State<RecordHarvestScreen> {
 
   // Komoditas
   CropType _cropType = CropType.padi;
+  String _komoditasNama = 'Padi';
   String _commodityName = 'Gabah Kering Panen (GKP)';
   String _varietasName = 'Ciherang';
 
@@ -156,18 +157,45 @@ class _RecordHarvestScreenState extends State<RecordHarvestScreen> {
     }
   }
 
-  void _syncFromSiklus(ItemSiklusTanam siklus) {
-    final kom = siklus.komoditasNama.toLowerCase().trim();
+  /// Memetakan nama komoditas aktual (dari siklus atau lahan) ke tipe ikon,
+  /// nama komoditas, jenis hasil panen, dan varietas default.
+  void _applyKomoditas(String rawKomoditas, {String? varietas}) {
+    final trimmed = rawKomoditas.trim();
+    final kom = trimmed.toLowerCase();
+
     if (kom.contains('jagung')) {
       _cropType = CropType.jagung;
+      _komoditasNama = trimmed.isNotEmpty ? trimmed : 'Jagung';
       _commodityName = 'Jagung Pipil Kering (JPK)';
-    } else {
+      _varietasName = (varietas != null && varietas.trim().isNotEmpty)
+          ? varietas.trim()
+          : (trimmed.isNotEmpty ? trimmed : 'Jagung Hibrida');
+    } else if (kom.contains('padi') || kom.contains('gabah')) {
       _cropType = CropType.padi;
+      _komoditasNama = trimmed.isNotEmpty ? trimmed : 'Padi';
       _commodityName = 'Gabah Kering Panen (GKP)';
+      _varietasName = (varietas != null && varietas.trim().isNotEmpty)
+          ? varietas.trim()
+          : (trimmed.isNotEmpty ? trimmed : 'Padi Ciherang');
+    } else if (kom.contains('sawit')) {
+      _cropType = CropType.lainnya;
+      _komoditasNama = trimmed;
+      _commodityName = 'Tandan Buah Segar (TBS)';
+      _varietasName = (varietas != null && varietas.trim().isNotEmpty)
+          ? varietas.trim()
+          : trimmed;
+    } else if (trimmed.isNotEmpty) {
+      _cropType = CropType.lainnya;
+      _komoditasNama = trimmed;
+      _commodityName = 'Hasil Panen $trimmed';
+      _varietasName = (varietas != null && varietas.trim().isNotEmpty)
+          ? varietas.trim()
+          : trimmed;
     }
-    if (siklus.varietas != null && siklus.varietas!.isNotEmpty) {
-      _varietasName = siklus.varietas!;
-    }
+  }
+
+  void _syncFromSiklus(ItemSiklusTanam siklus) {
+    _applyKomoditas(siklus.komoditasNama, varietas: siklus.varietas);
   }
 
   Future<void> _fetchSiklusForSelectedLahan(String lahanId) async {
@@ -192,16 +220,7 @@ class _RecordHarvestScreenState extends State<RecordHarvestScreen> {
     if (lhn.luas > 0) {
       _harvestedAreaController.text = lhn.luas.toStringAsFixed(2);
     }
-    final kom = lhn.komoditas.toLowerCase().trim();
-    if (kom.contains('jagung')) {
-      _cropType = CropType.jagung;
-      _commodityName = 'Jagung Pipil Kering (JPK)';
-      _varietasName = lhn.komoditas.isNotEmpty ? lhn.komoditas : 'Jagung Hibrida';
-    } else {
-      _cropType = CropType.padi;
-      _commodityName = 'Gabah Kering Panen (GKP)';
-      _varietasName = lhn.komoditas.isNotEmpty ? lhn.komoditas : 'Padi Ciherang';
-    }
+    _applyKomoditas(lhn.komoditas);
   }
 
   double get _currentWeightKg {
@@ -217,20 +236,26 @@ class _RecordHarvestScreenState extends State<RecordHarvestScreen> {
 
   Future<void> _pickPhoto() async {
     final picker = ImagePicker();
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final sheetBg = isDark ? const Color(0xFF1D2420) : Colors.white;
+    final titleColor = isDark ? const Color(0xFFF1F5F2) : WarnaAplikasi.primaryDark;
+    final iconColor = isDark ? const Color(0xFF81C784) : WarnaAplikasi.primary;
+
     final source = await showModalBottomSheet<ImageSource>(
       context: context,
+      backgroundColor: sheetBg,
       shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
       builder: (ctx) => SafeArea(
         child: Wrap(
           children: [
             ListTile(
-              leading: const Icon(Icons.camera_alt_rounded, color: WarnaAplikasi.primary),
-              title: const Text('Kamera Langsung'),
+              leading: Icon(Icons.camera_alt_rounded, color: iconColor),
+              title: Text('Kamera Langsung', style: TextStyle(color: titleColor)),
               onTap: () => Navigator.pop(ctx, ImageSource.camera),
             ),
             ListTile(
-              leading: const Icon(Icons.photo_library_rounded, color: WarnaAplikasi.primary),
-              title: const Text('Pilih dari Galeri (Bisa Banyak)'),
+              leading: Icon(Icons.photo_library_rounded, color: iconColor),
+              title: Text('Pilih dari Galeri (Bisa Banyak)', style: TextStyle(color: titleColor)),
               onTap: () => Navigator.pop(ctx, ImageSource.gallery),
             ),
           ],
@@ -318,7 +343,7 @@ class _RecordHarvestScreenState extends State<RecordHarvestScreen> {
     final payload = <String, dynamic>{
       'id_lahan': _selectedItemLahan!.id,
       'id_siklus': _activeSiklus!.idSiklus,
-      'komoditas_nama': _cropType.displayName,
+      'komoditas_nama': _komoditasNama.isNotEmpty ? _komoditasNama : _cropType.displayName,
       'varietas': _varietasName,
       'jenis_panen': _commodityName,
       'tanggal_panen': dateIso,
@@ -685,7 +710,7 @@ class _RecordHarvestScreenState extends State<RecordHarvestScreen> {
                       const SizedBox(height: 2),
                       Text(
                         _selectedItemLahan != null && _selectedItemLahan!.luas > 0
-                            ? '${_selectedItemLahan!.luas.toStringAsFixed(2)} Ha • ${_selectedItemLahan!.komoditas.isNotEmpty ? _selectedItemLahan!.komoditas : _cropType.displayName}'
+                            ? '${_selectedItemLahan!.luas.toStringAsFixed(2)} Ha • ${_selectedItemLahan!.komoditas.isNotEmpty ? _selectedItemLahan!.komoditas : _komoditasNama}'
                             : (_isLoadingLahan ? 'Memuat daftar lahan...' : 'Ketuk untuk memilih petak lahan'),
                         style: TextStyle(
                           fontSize: 11,

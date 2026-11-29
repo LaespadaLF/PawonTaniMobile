@@ -96,8 +96,16 @@ class _AddLandScreenState extends State<AddLandScreen> {
   }
 
   Future<void> _pickImage() async {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final sheetBg = isDark ? const Color(0xFF1D2420) : Colors.white;
+    final titleColor = isDark ? const Color(0xFFF1F5F2) : WarnaAplikasi.primaryDark;
+    final subColor = isDark ? const Color(0xFFA0B3A6) : WarnaAplikasi.textGrayLight;
+    final dragColor = isDark ? const Color(0xFF3B4A40) : Colors.grey.shade300;
+    final iconColor = isDark ? const Color(0xFF81C784) : WarnaAplikasi.primary;
+
     showModalBottomSheet(
       context: context,
+      backgroundColor: sheetBg,
       shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
       builder: (context) => SafeArea(
         child: Padding(
@@ -108,15 +116,15 @@ class _AddLandScreenState extends State<AddLandScreen> {
               Container(
                 width: 40,
                 height: 4,
-                decoration: BoxDecoration(color: Colors.grey.shade300, borderRadius: BorderRadius.circular(2)),
+                decoration: BoxDecoration(color: dragColor, borderRadius: BorderRadius.circular(2)),
               ),
               const SizedBox(height: 16),
-              Text('Ambil Foto dari...', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14, color: WarnaAplikasi.primaryDark)),
+              Text('Ambil Foto dari...', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14, color: titleColor)),
               const SizedBox(height: 12),
               ListTile(
-                leading: const Icon(Icons.camera_alt_outlined, color: WarnaAplikasi.primary),
-                title: const Text('Buka Kamera', style: TextStyle(fontWeight: FontWeight.bold)),
-                subtitle: const Text('Ambil foto langsung dari kamera', style: TextStyle(fontSize: 11, color: WarnaAplikasi.textGrayLight)),
+                leading: Icon(Icons.camera_alt_outlined, color: iconColor),
+                title: Text('Buka Kamera', style: TextStyle(fontWeight: FontWeight.bold, color: titleColor)),
+                subtitle: Text('Ambil foto langsung dari kamera', style: TextStyle(fontSize: 11, color: subColor)),
                 onTap: () async {
                   Navigator.pop(context);
                   final picker = ImagePicker();
@@ -131,9 +139,9 @@ class _AddLandScreenState extends State<AddLandScreen> {
                 },
               ),
               ListTile(
-                leading: const Icon(Icons.photo_library_outlined, color: WarnaAplikasi.primary),
-                title: const Text('Pilih dari Galeri', style: TextStyle(fontWeight: FontWeight.bold)),
-                subtitle: const Text('Pilih beberapa foto dari galeri', style: TextStyle(fontSize: 11, color: WarnaAplikasi.textGrayLight)),
+                leading: Icon(Icons.photo_library_outlined, color: iconColor),
+                title: Text('Pilih dari Galeri', style: TextStyle(fontWeight: FontWeight.bold, color: titleColor)),
+                subtitle: Text('Pilih beberapa foto dari galeri', style: TextStyle(fontSize: 11, color: subColor)),
                 onTap: () async {
                   Navigator.pop(context);
                   final picker = ImagePicker();

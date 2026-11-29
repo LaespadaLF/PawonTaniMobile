@@ -84,10 +84,17 @@ class _HarvestDetailScreenState extends State<HarvestDetailScreen> {
   }
 
   void _handleCetakPdf() {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final sheetBg = isDark ? const Color(0xFF1D2420) : Colors.white;
+    final titleColor = isDark ? const Color(0xFFF1F5F2) : WarnaAplikasi.primaryDark;
+    final subColor = isDark ? const Color(0xFFA0B3A6) : WarnaAplikasi.textGray;
+    final dragColor = isDark ? const Color(0xFF3B4A40) : WarnaAplikasi.borderPale;
+    final divColor = isDark ? const Color(0xFF28332C) : WarnaAplikasi.borderPale;
+
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
-      backgroundColor: Colors.white,
+      backgroundColor: sheetBg,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
@@ -105,26 +112,26 @@ class _HarvestDetailScreenState extends State<HarvestDetailScreen> {
                     width: 38,
                     height: 4,
                     decoration: BoxDecoration(
-                      color: WarnaAplikasi.borderPale,
+                      color: dragColor,
                       borderRadius: BorderRadius.circular(2),
                     ),
                   ),
                 ),
                 const SizedBox(height: 16),
-                const Text(
+                Text(
                   'Cetak Bukti Hasil Panen',
                   style: TextStyle(
                     fontSize: 17,
                     fontWeight: FontWeight.w700,
-                    color: WarnaAplikasi.primaryDark,
+                    color: titleColor,
                   ),
                 ),
                 const SizedBox(height: 4),
                 Text(
                   'Dokumen resmi #${_currentItem.harvestCode} - ${_currentItem.title}',
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 12.5,
-                    color: WarnaAplikasi.textGray,
+                    color: subColor,
                   ),
                 ),
                 const SizedBox(height: 16),
@@ -134,14 +141,14 @@ class _HarvestDetailScreenState extends State<HarvestDetailScreen> {
                     width: 44,
                     height: 44,
                     decoration: BoxDecoration(
-                      color: WarnaAplikasi.greenLight,
+                      color: isDark ? const Color(0xFF1A2E22) : WarnaAplikasi.greenLight,
                       borderRadius: BorderRadius.circular(12),
                     ),
-                    child: const Icon(Icons.print_rounded, color: WarnaAplikasi.primary),
+                    child: Icon(Icons.print_rounded, color: isDark ? const Color(0xFF81C784) : WarnaAplikasi.primary),
                   ),
-                  title: const Text('Cetak / Pratinjau Dokumen PDF', style: TextStyle(fontWeight: FontWeight.w600, fontSize: 14)),
-                  subtitle: const Text('Kirim ke printer atau simpan berkas PDF ke perangkat', style: TextStyle(fontSize: 11.5, color: WarnaAplikasi.textGray)),
-                  trailing: const Icon(Icons.chevron_right_rounded, color: WarnaAplikasi.textGray),
+                  title: Text('Cetak / Pratinjau Dokumen PDF', style: TextStyle(fontWeight: FontWeight.w600, fontSize: 14, color: titleColor)),
+                  subtitle: Text('Kirim ke printer atau simpan berkas PDF ke perangkat', style: TextStyle(fontSize: 11.5, color: subColor)),
+                  trailing: Icon(Icons.chevron_right_rounded, color: subColor),
                   onTap: () async {
                     Navigator.pop(ctx);
                     try {
@@ -158,21 +165,21 @@ class _HarvestDetailScreenState extends State<HarvestDetailScreen> {
                     }
                   },
                 ),
-                const Divider(height: 16, color: WarnaAplikasi.borderPale),
+                Divider(height: 16, color: divColor),
                 ListTile(
                   contentPadding: EdgeInsets.zero,
                   leading: Container(
                     width: 44,
                     height: 44,
                     decoration: BoxDecoration(
-                      color: WarnaAplikasi.hppAmberBg,
+                      color: isDark ? const Color(0xFF332814) : WarnaAplikasi.hppAmberBg,
                       borderRadius: BorderRadius.circular(12),
                     ),
-                    child: const Icon(Icons.share_rounded, color: WarnaAplikasi.primary),
+                    child: Icon(Icons.share_rounded, color: isDark ? const Color(0xFFFBBF24) : WarnaAplikasi.primary),
                   ),
-                  title: const Text('Bagikan Dokumen PDF', style: TextStyle(fontWeight: FontWeight.w600, fontSize: 14)),
-                  subtitle: const Text('Kirimkan bukti panen resmi via WhatsApp atau email', style: TextStyle(fontSize: 11.5, color: WarnaAplikasi.textGray)),
-                  trailing: const Icon(Icons.chevron_right_rounded, color: WarnaAplikasi.textGray),
+                  title: Text('Bagikan Dokumen PDF', style: TextStyle(fontWeight: FontWeight.w600, fontSize: 14, color: titleColor)),
+                  subtitle: Text('Kirimkan bukti panen resmi via WhatsApp atau email', style: TextStyle(fontSize: 11.5, color: subColor)),
+                  trailing: Icon(Icons.chevron_right_rounded, color: subColor),
                   onTap: () async {
                     Navigator.pop(ctx);
                     try {
@@ -189,21 +196,21 @@ class _HarvestDetailScreenState extends State<HarvestDetailScreen> {
                     }
                   },
                 ),
-                const Divider(height: 16, color: WarnaAplikasi.borderPale),
+                Divider(height: 16, color: divColor),
                 ListTile(
                   contentPadding: EdgeInsets.zero,
                   leading: Container(
                     width: 44,
                     height: 44,
                     decoration: BoxDecoration(
-                      color: const Color(0xFFE3F2FD),
+                      color: isDark ? const Color(0xFF1E2E4A) : const Color(0xFFE3F2FD),
                       borderRadius: BorderRadius.circular(12),
                     ),
-                    child: const Icon(Icons.download_rounded, color: Color(0xFF1976D2)),
+                    child: Icon(Icons.download_rounded, color: isDark ? const Color(0xFF60A5FA) : const Color(0xFF1976D2)),
                   ),
-                  title: const Text('Unduh Berkas PDF Langsung', style: TextStyle(fontWeight: FontWeight.w600, fontSize: 14)),
-                  subtitle: const Text('Simpan berkas PDF bukti panen ke memori perangkat / folder download', style: TextStyle(fontSize: 11.5, color: WarnaAplikasi.textGray)),
-                  trailing: const Icon(Icons.chevron_right_rounded, color: WarnaAplikasi.textGray),
+                  title: Text('Unduh Berkas PDF Langsung', style: TextStyle(fontWeight: FontWeight.w600, fontSize: 14, color: titleColor)),
+                  subtitle: Text('Simpan berkas PDF bukti panen ke memori perangkat / folder download', style: TextStyle(fontSize: 11.5, color: subColor)),
+                  trailing: Icon(Icons.chevron_right_rounded, color: subColor),
                   onTap: () async {
                     Navigator.pop(ctx);
                     try {

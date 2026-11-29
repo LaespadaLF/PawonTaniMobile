@@ -33,14 +33,26 @@ enum HarvestStatus {
 
 enum CropType {
   padi,
-  jagung;
+  jagung,
+  lainnya;
 
-  String get displayName => this == CropType.padi ? 'Padi' : 'Jagung';
+  String get displayName {
+    switch (this) {
+      case CropType.padi:
+        return 'Padi';
+      case CropType.jagung:
+        return 'Jagung';
+      case CropType.lainnya:
+        return 'Komoditas Lainnya';
+    }
+  }
 
   static CropType fromString(String? val) {
     final lower = val?.toLowerCase().trim() ?? '';
     if (lower.contains('jagung')) return CropType.jagung;
-    return CropType.padi;
+    if (lower.contains('padi') || lower.contains('gabah')) return CropType.padi;
+    if (lower.isEmpty) return CropType.padi;
+    return CropType.lainnya;
   }
 }
 
@@ -50,6 +62,7 @@ class HarvestItem {
   final String title;
   final String subtitle;
   final CropType cropType;
+  final String komoditasNama;
   final HarvestStatus status;
   final String idLahan;
   final String location;
@@ -76,6 +89,7 @@ class HarvestItem {
   final String? idSiklus;
 
   bool get isLegacy => idSiklus == null || idSiklus!.isEmpty;
+  String get displayKomoditas => komoditasNama.isNotEmpty ? komoditasNama : cropType.displayName;
 
   const HarvestItem({
     required this.id,
@@ -83,6 +97,7 @@ class HarvestItem {
     required this.title,
     required this.subtitle,
     required this.cropType,
+    this.komoditasNama = '',
     required this.status,
     this.idLahan = '',
     this.idSiklus,
@@ -115,8 +130,9 @@ class HarvestItem {
   double get estimatedValue => weightKg * pricePerKg;
 
   factory HarvestItem.fromJson(Map<String, dynamic> json) {
-    final rawCrop = (json['komoditas_nama'] ?? json['crop_type'] ?? '').toString();
+    final rawCrop = (json['komoditas_nama'] ?? json['crop_type'] ?? '').toString().trim();
     final cropType = CropType.fromString(rawCrop);
+    final komoditasNama = rawCrop.isNotEmpty ? rawCrop : cropType.displayName;
     final status = HarvestStatus.fromString((json['status'] ?? '').toString());
 
     final weight = double.tryParse((json['berat_kg'] ?? '0').toString()) ?? 0.0;
@@ -151,9 +167,17 @@ class HarvestItem {
     return HarvestItem(
       id: (json['id'] ?? json['id_panen'] ?? '').toString(),
       harvestCode: (json['kode_panen'] ?? json['harvestCode'] ?? 'PN-PANEN').toString(),
-      title: (json['varietas'] ?? json['title'] ?? 'Padi').toString(),
-      subtitle: (json['jenis_panen'] ?? json['subtitle'] ?? 'Gabah Kering Panen (GKP)').toString(),
+      title: (json['varietas'] ?? json['title'] ?? komoditasNama).toString(),
+      subtitle: (json['jenis_panen'] ??
+              json['subtitle'] ??
+              (cropType == CropType.padi
+                  ? 'Gabah Kering Panen (GKP)'
+                  : cropType == CropType.jagung
+                      ? 'Jagung Pipil Kering (JPK)'
+                      : 'Hasil Panen $komoditasNama'))
+          .toString(),
       cropType: cropType,
+      komoditasNama: komoditasNama,
       status: status,
       idLahan: (json['id_lahan'] ?? '').toString(),
       location: (json['nama_lahan'] ?? json['location'] ?? 'Petak Lahan').toString(),
@@ -192,7 +216,7 @@ class HarvestItem {
       'blok_luas': blockArea,
       'varietas': title,
       'jenis_panen': subtitle,
-      'komoditas_nama': cropType.displayName,
+      'komoditas_nama': displayKomoditas,
       'status': status.name,
       'tanggal_panen': date,
       'waktu_panen': harvestTime,
@@ -218,6 +242,7 @@ class HarvestItem {
     String? title,
     String? subtitle,
     CropType? cropType,
+    String? komoditasNama,
     HarvestStatus? status,
     String? idLahan,
     String? location,
@@ -249,6 +274,7 @@ class HarvestItem {
       title: title ?? this.title,
       subtitle: subtitle ?? this.subtitle,
       cropType: cropType ?? this.cropType,
+      komoditasNama: komoditasNama ?? this.komoditasNama,
       status: status ?? this.status,
       idLahan: idLahan ?? this.idLahan,
       idSiklus: idSiklus ?? this.idSiklus,

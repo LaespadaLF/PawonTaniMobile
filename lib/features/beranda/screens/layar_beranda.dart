@@ -572,9 +572,16 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   void _showWeatherDetailModal(BuildContext context, BerandaCuacaModel? cuaca) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final sheetBg = isDark ? const Color(0xFF1D2420) : Colors.white;
+    final titleColor = isDark ? const Color(0xFFF1F5F2) : WarnaAplikasi.primaryDark;
+    final subColor = isDark ? const Color(0xFFA0B3A6) : WarnaAplikasi.textGray;
+    final boxBg = isDark ? const Color(0xFF1A2E22) : WarnaAplikasi.greenLight;
+    final dragColor = isDark ? const Color(0xFF3B4A40) : WarnaAplikasi.borderPale;
+
     showModalBottomSheet(
       context: context,
-      backgroundColor: Colors.white,
+      backgroundColor: sheetBg,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
@@ -597,7 +604,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   width: 40,
                   height: 4,
                   decoration: BoxDecoration(
-                    color: WarnaAplikasi.borderPale,
+                    color: dragColor,
                     borderRadius: BorderRadius.circular(2),
                   ),
                 ),
@@ -608,18 +615,18 @@ class _HomeScreenState extends State<HomeScreen> {
                 children: [
                   Text(
                     'Cuaca di $lokasi',
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 18,
                       fontWeight: FontWeight.w700,
-                      color: WarnaAplikasi.primaryDark,
+                      color: titleColor,
                     ),
                   ),
                   Text(
                     suhu,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 22,
                       fontWeight: FontWeight.w800,
-                      color: WarnaAplikasi.primary,
+                      color: isDark ? const Color(0xFF81C784) : WarnaAplikasi.primary,
                     ),
                   ),
                 ],
@@ -627,24 +634,24 @@ class _HomeScreenState extends State<HomeScreen> {
               const SizedBox(height: 6),
               Text(
                 '$kondisi · Sangat baik untuk monitoring lahan dan pemupukan.',
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 13,
-                  color: WarnaAplikasi.textGray,
+                  color: subColor,
                 ),
               ),
               const SizedBox(height: 16),
               Container(
                 padding: const EdgeInsets.all(14),
                 decoration: BoxDecoration(
-                  color: WarnaAplikasi.greenLight,
+                  color: boxBg,
                   borderRadius: BorderRadius.circular(16),
                 ),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceAround,
                   children: [
-                    _buildWeatherMiniParam('💧 Lembap', '$kelembapan%'),
-                    _buildWeatherMiniParam('💨 Angin', '$angin km/h'),
-                    _buildWeatherMiniParam('🌧 Hujan', '$hujan%'),
+                    _buildWeatherMiniParam(context, '💧 Lembap', '$kelembapan%'),
+                    _buildWeatherMiniParam(context, '💨 Angin', '$angin km/h'),
+                    _buildWeatherMiniParam(context, '🌧 Hujan', '$hujan%'),
                   ],
                 ),
               ),
@@ -672,22 +679,28 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  Widget _buildWeatherMiniParam(String label, String val) {
+  Widget _buildWeatherMiniParam(BuildContext context, String label, String val) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Column(
       children: [
-        Text(label, style: const TextStyle(fontSize: 11, color: WarnaAplikasi.textGray)),
+        Text(label, style: TextStyle(fontSize: 11, color: isDark ? const Color(0xFFA0B3A6) : WarnaAplikasi.textGray)),
         const SizedBox(height: 2),
-        Text(val, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: WarnaAplikasi.primaryDark)),
+        Text(val, style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: isDark ? const Color(0xFFF1F5F2) : WarnaAplikasi.primaryDark)),
       ],
     );
   }
 
   void _showConditionDetailModal(BuildContext context) {
     final stat = _data?.statistik;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final sheetBg = isDark ? const Color(0xFF1D2420) : Colors.white;
+    final titleColor = isDark ? const Color(0xFFF1F5F2) : WarnaAplikasi.primaryDark;
+    final subColor = isDark ? const Color(0xFFA0B3A6) : WarnaAplikasi.textGray;
+    final dragColor = isDark ? const Color(0xFF3B4A40) : WarnaAplikasi.borderPale;
 
     showModalBottomSheet(
       context: context,
-      backgroundColor: Colors.white,
+      backgroundColor: sheetBg,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
@@ -703,24 +716,24 @@ class _HomeScreenState extends State<HomeScreen> {
                   width: 40,
                   height: 4,
                   decoration: BoxDecoration(
-                    color: WarnaAplikasi.borderPale,
+                    color: dragColor,
                     borderRadius: BorderRadius.circular(2),
                   ),
                 ),
               ),
               const SizedBox(height: 20),
-              const Text(
+              Text(
                 'Status Lahan Pertanian',
                 style: TextStyle(
                   fontSize: 18,
                   fontWeight: FontWeight.w700,
-                  color: WarnaAplikasi.primaryDark,
+                  color: titleColor,
                 ),
               ),
               const SizedBox(height: 12),
               Text(
                 'Saat ini Anda memiliki ${stat?.lahanAktif ?? 0} petak lahan yang aktif ditanami dari total ${stat?.totalLahan ?? 0} lahan terdaftar.',
-                style: const TextStyle(fontSize: 13.5, color: WarnaAplikasi.textGray, height: 1.4),
+                style: TextStyle(fontSize: 13.5, color: subColor, height: 1.4),
               ),
               const SizedBox(height: 20),
               SizedBox(
@@ -765,9 +778,15 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   void _showQuickActionsModal(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final sheetBg = isDark ? const Color(0xFF1D2420) : Colors.white;
+    final titleColor = isDark ? const Color(0xFFF1F5F2) : WarnaAplikasi.primaryDark;
+    final subColor = isDark ? const Color(0xFFA0B3A6) : WarnaAplikasi.textGray;
+    final iconColor = isDark ? const Color(0xFF81C784) : WarnaAplikasi.primary;
+
     showModalBottomSheet(
       context: context,
-      backgroundColor: Colors.white,
+      backgroundColor: sheetBg,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
@@ -777,28 +796,28 @@ class _HomeScreenState extends State<HomeScreen> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text('Menu Aksi Cepat', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: WarnaAplikasi.primaryDark)),
+            Text('Menu Aksi Cepat', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: titleColor)),
             const SizedBox(height: 16),
             ListTile(
-              leading: const Icon(Icons.add_location_alt_outlined, color: WarnaAplikasi.primary),
-              title: const Text('Tambah Lahan Baru'),
+              leading: Icon(Icons.add_location_alt_outlined, color: iconColor),
+              title: Text('Tambah Lahan Baru', style: TextStyle(color: titleColor)),
               onTap: () {
                 Navigator.pop(context);
                 Navigator.push(context, MaterialPageRoute(builder: (_) => const AddLandScreen()));
               },
             ),
             ListTile(
-              leading: const Icon(Icons.edit_calendar_outlined, color: WarnaAplikasi.primary),
-              title: const Text('Catat Aktivitas Tanam'),
+              leading: Icon(Icons.edit_calendar_outlined, color: iconColor),
+              title: Text('Catat Aktivitas Tanam', style: TextStyle(color: titleColor)),
               onTap: () {
                 Navigator.pop(context);
                 Navigator.push(context, MaterialPageRoute(builder: (_) => RecordActivityScreen(onSave: (_) {})));
               },
             ),
             ListTile(
-              leading: const Icon(Icons.calendar_month_rounded, color: WarnaAplikasi.primary),
-              title: const Text('Kalender Musim Tanam & Agronomi'),
-              subtitle: const Text('Panduan fase budidaya & rekomendasi pekan ini', style: TextStyle(fontSize: 11.5, color: WarnaAplikasi.textGray)),
+              leading: Icon(Icons.calendar_month_rounded, color: iconColor),
+              title: Text('Kalender Musim Tanam & Agronomi', style: TextStyle(color: titleColor)),
+              subtitle: Text('Panduan fase budidaya & rekomendasi pekan ini', style: TextStyle(fontSize: 11.5, color: subColor)),
               onTap: () {
                 Navigator.pop(context);
                 Navigator.push(context, MaterialPageRoute(builder: (_) => const LayarKalenderTanam()));

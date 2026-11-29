@@ -33,7 +33,7 @@ class CropIconWidget extends StatelessWidget {
           painter: _PadiPainter(),
         ),
       );
-    } else {
+    } else if (cropType == CropType.jagung) {
       return Container(
         width: size,
         height: size,
@@ -44,6 +44,20 @@ class CropIconWidget extends StatelessWidget {
         child: CustomPaint(
           size: Size(size, size),
           painter: _CornPainter(),
+        ),
+      );
+    } else {
+      return Container(
+        width: size,
+        height: size,
+        decoration: BoxDecoration(
+          color: const Color(0xFF24573A),
+          borderRadius: BorderRadius.circular(14),
+        ),
+        child: Icon(
+          Icons.park_rounded,
+          color: const Color(0xFFA7F3D0),
+          size: size * 0.56,
         ),
       );
     }

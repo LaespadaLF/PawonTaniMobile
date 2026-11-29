@@ -15,11 +15,17 @@ class HarvestDetailModal extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final sheetBg = isDark ? const Color(0xFF1D2420) : Colors.white;
+    final titleColor = isDark ? const Color(0xFFF1F5F2) : WarnaAplikasi.primaryDark;
+    final subColor = isDark ? const Color(0xFFA0B3A6) : WarnaAplikasi.textGray;
+    final dividerColor = isDark ? const Color(0xFF28332C) : WarnaAplikasi.borderPale;
+
     return Container(
       padding: const EdgeInsets.all(20),
-      decoration: const BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      decoration: BoxDecoration(
+        color: sheetBg,
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -30,7 +36,7 @@ class HarvestDetailModal extends StatelessWidget {
               width: 40,
               height: 4,
               decoration: BoxDecoration(
-                color: Colors.grey.shade300,
+                color: isDark ? const Color(0xFF3B4A40) : Colors.grey.shade300,
                 borderRadius: BorderRadius.circular(2),
               ),
             ),
@@ -46,18 +52,18 @@ class HarvestDetailModal extends StatelessWidget {
                   children: [
                     Text(
                       item.title,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 18,
                         fontWeight: FontWeight.w700,
-                        color: WarnaAplikasi.primaryDark,
+                        color: titleColor,
                       ),
                     ),
                     const SizedBox(height: 2),
                     Text(
                       item.subtitle,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 12,
-                        color: WarnaAplikasi.textGray,
+                        color: subColor,
                       ),
                     ),
                   ],
@@ -66,14 +72,14 @@ class HarvestDetailModal extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 20),
-          const Divider(height: 1, color: WarnaAplikasi.borderPale),
+          Divider(height: 1, color: dividerColor),
           const SizedBox(height: 16),
-          _buildInfoRow('Status Verifikasi', _getStatusLabel(item.status), _getStatusColor(item.status)),
-          _buildInfoRow('Lokasi & Lahan', '${item.location} (${item.blockArea})'),
-          _buildInfoRow('Waktu Panen', '${item.date} • ${item.season}'),
-          _buildInfoRow('Total Bobot', '${item.weightKg.toStringAsFixed(0)} Kg (${item.weightTon.toStringAsFixed(2)} Ton)'),
-          _buildInfoRow('Metode Pemanenan', item.harvestMethod),
-          _buildInfoRow('Mitra Penyerapan', 'Bulog & Pupuk Indonesia'),
+          _buildInfoRow(context, 'Status Verifikasi', _getStatusLabel(item.status), _getStatusColor(item.status)),
+          _buildInfoRow(context, 'Lokasi & Lahan', '${item.location} (${item.blockArea})'),
+          _buildInfoRow(context, 'Waktu Panen', '${item.date} • ${item.season}'),
+          _buildInfoRow(context, 'Total Bobot', '${item.weightKg.toStringAsFixed(0)} Kg (${item.weightTon.toStringAsFixed(2)} Ton)'),
+          _buildInfoRow(context, 'Metode Pemanenan', item.harvestMethod),
+          _buildInfoRow(context, 'Mitra Penyerapan', 'Bulog & Pupuk Indonesia'),
           const SizedBox(height: 24),
           Row(
             children: [
@@ -108,7 +114,8 @@ class HarvestDetailModal extends StatelessWidget {
     );
   }
 
-  Widget _buildInfoRow(String label, String value, [Color? valueColor]) {
+  Widget _buildInfoRow(BuildContext context, String label, String value, [Color? valueColor]) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 6),
       child: Row(
@@ -116,14 +123,17 @@ class HarvestDetailModal extends StatelessWidget {
         children: [
           Text(
             label,
-            style: const TextStyle(fontSize: 12, color: WarnaAplikasi.textInfoLabel),
+            style: TextStyle(
+              fontSize: 12,
+              color: isDark ? const Color(0xFFA0B3A6) : WarnaAplikasi.textInfoLabel,
+            ),
           ),
           Text(
             value,
             style: TextStyle(
               fontSize: 12,
               fontWeight: FontWeight.w600,
-              color: valueColor ?? WarnaAplikasi.primaryDark,
+              color: valueColor ?? (isDark ? const Color(0xFFF1F5F2) : WarnaAplikasi.primaryDark),
             ),
           ),
         ],

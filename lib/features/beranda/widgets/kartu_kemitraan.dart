@@ -8,16 +8,24 @@ class PartnershipCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final cardBg = isDark ? const Color(0xFF1A2E22) : WarnaAplikasi.bgLightGreen2;
+    final borderColor = isDark ? const Color(0xFF2A4A32) : WarnaAplikasi.greenPill;
+    final iconBoxBg = isDark ? const Color(0xFF283A2E) : WarnaAplikasi.bgSuccessLight2;
+    final titleColor = isDark ? const Color(0xFFF1F5F2) : WarnaAplikasi.primaryDark;
+    final subColor = isDark ? const Color(0xFFA0B3A6) : WarnaAplikasi.textGrayGreen;
+    final iconColor = isDark ? const Color(0xFF81C784) : WarnaAplikasi.primaryDark;
+
     return InkWell(
       onTap: onTap,
       borderRadius: BorderRadius.circular(16),
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
         decoration: BoxDecoration(
-          color: WarnaAplikasi.bgLightGreen2,
+          color: cardBg,
           borderRadius: BorderRadius.circular(16),
           border: Border.all(
-            color: WarnaAplikasi.greenPill,
+            color: borderColor,
             width: 1,
           ),
         ),
@@ -29,12 +37,12 @@ class PartnershipCard extends StatelessWidget {
               width: 38,
               height: 38,
               decoration: BoxDecoration(
-                color: WarnaAplikasi.bgSuccessLight2,
+                color: iconBoxBg,
                 borderRadius: BorderRadius.circular(10),
               ),
-              child: const Icon(
+              child: Icon(
                 Icons.eco_rounded,
-                color: WarnaAplikasi.primaryDark,
+                color: iconColor,
                 size: 20,
               ),
             ),
@@ -46,33 +54,33 @@ class PartnershipCard extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const Text(
+                  Text(
                     'Kemitraan Paktani & Bulog',
                     style: TextStyle(
                       fontSize: 13,
                       fontWeight: FontWeight.w700,
-                      color: WarnaAplikasi.primaryDark,
+                      color: titleColor,
                       letterSpacing: -0.2,
                     ),
                   ),
                   const SizedBox(height: 3),
                   RichText(
-                    text: const TextSpan(
+                    text: TextSpan(
                       style: TextStyle(
                         fontSize: 11,
-                        color: WarnaAplikasi.textGrayGreen,
+                        color: subColor,
                         height: 1.35,
                       ),
                       children: [
-                        TextSpan(text: 'Hasil panen yang '),
+                        const TextSpan(text: 'Hasil panen yang '),
                         TextSpan(
                           text: 'terverifikasi otomatis',
                           style: TextStyle(
                             fontWeight: FontWeight.w700,
-                            color: WarnaAplikasi.primaryDark,
+                            color: titleColor,
                           ),
                         ),
-                        TextSpan(
+                        const TextSpan(
                           text: ' masuk kuota lelang bersama mitra pupuk Pupuk Indonesia & Bulog.',
                         ),
                       ],
@@ -84,9 +92,9 @@ class PartnershipCard extends StatelessWidget {
             const SizedBox(width: 8),
 
             // Right Chevron
-            const Icon(
+            Icon(
               Icons.chevron_right_rounded,
-              color: WarnaAplikasi.iconGrayGreenDark,
+              color: subColor,
               size: 20,
             ),
           ],

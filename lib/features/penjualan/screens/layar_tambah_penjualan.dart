@@ -12,13 +12,15 @@ class AddSaleScreen extends StatefulWidget {
 
 class _AddSaleScreenState extends State<AddSaleScreen> {
   static const Color _primaryGreen = WarnaAplikasi.primary;
-  static const Color _textDark = WarnaAplikasi.textDark;
-  static const Color _textMedium = WarnaAplikasi.textMedium;
-  static const Color _textLight = WarnaAplikasi.textLight;
-  static const Color _bgPage = WarnaAplikasi.primaryBackground;
-  static const Color _cardBg = Colors.white;
-  static const Color _borderColor = WarnaAplikasi.border;
-  static const Color _lightGreenBg = WarnaAplikasi.bgLightGreen;
+  bool get _isDark => Theme.of(context).brightness == Brightness.dark;
+  Color get _textDark => _isDark ? const Color(0xFFF1F5F2) : WarnaAplikasi.textDark;
+  Color get _textMedium => _isDark ? const Color(0xFFA0B3A6) : WarnaAplikasi.textMedium;
+  Color get _textLight => _isDark ? const Color(0xFF7A8C80) : WarnaAplikasi.textLight;
+  Color get _bgPage => _isDark ? const Color(0xFF0E1310) : WarnaAplikasi.primaryBackground;
+  Color get _cardBg => _isDark ? const Color(0xFF1D2420) : Colors.white;
+  Color get _surfaceBg => _isDark ? const Color(0xFF141916) : WarnaAplikasi.surfaceLight;
+  Color get _borderColor => _isDark ? const Color(0xFF28332C) : WarnaAplikasi.border;
+  Color get _lightGreenBg => _isDark ? const Color(0xFF1A2E22) : WarnaAplikasi.bgLightGreen;
 
   // Form fields
   String? _selectedCommodity;
@@ -127,30 +129,30 @@ class _AddSaleScreenState extends State<AddSaleScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Row(
+          Row(
             children: [
-              Icon(Icons.celebration_rounded, color: _primaryGreen, size: 16),
-              SizedBox(width: 8),
+              const Icon(Icons.celebration_rounded, color: _primaryGreen, size: 16),
+              const SizedBox(width: 8),
               Text('Alhamdulillah Panen Laku!',
                   style: TextStyle(fontSize: 13, fontWeight: FontWeight.w800, color: _textDark)),
             ],
           ),
           const SizedBox(height: 6),
-          const Text('Yuk, catat pembukuan penjualan anda. Pak Achroni tipis-tipis bisa difoto transaksi yang tertera.',
+          Text('Yuk, catat pembukuan penjualan anda. Pak Achroni tipis-tipis bisa difoto transaksi yang tertera.',
               style: TextStyle(fontSize: 11, color: _textLight, height: 1.4)),
           const SizedBox(height: 10),
           Container(
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.8),
+              color: _isDark ? const Color(0xFF141916) : Colors.white.withValues(alpha: 0.8),
               borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: WarnaAplikasi.greenPill),
+              border: Border.all(color: _isDark ? const Color(0xFF2A4A32) : WarnaAplikasi.greenPill),
             ),
-            child: const Row(
+            child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Icon(Icons.lightbulb_outline_rounded, color: WarnaAplikasi.commodityJagung, size: 16),
-                SizedBox(width: 8),
+                const Icon(Icons.lightbulb_outline_rounded, color: WarnaAplikasi.commodityJagung, size: 16),
+                const SizedBox(width: 8),
                 Expanded(
                   child: Text(
                     'Tips Santai: tepukan-pelan langsung masalah, klik lebih lanjut untuk tahu cara selengkapnya.',
@@ -177,14 +179,14 @@ class _AddSaleScreenState extends State<AddSaleScreen> {
               children: [
                 const Icon(Icons.inventory_2_outlined, size: 15, color: _primaryGreen),
                 const SizedBox(width: 8),
-                const Expanded(
+                Expanded(
                   child: Text('Padi / Hasil Pemanenan Dijual    Siap Angkut',
                       style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: _textDark)),
                 ),
               ],
             ),
           ),
-          const Divider(color: WarnaAplikasi.divider, height: 1),
+          Divider(color: _borderColor, height: 1),
           Padding(
             padding: const EdgeInsets.all(14),
             child: Column(
@@ -201,7 +203,7 @@ class _AddSaleScreenState extends State<AddSaleScreen> {
                       margin: const EdgeInsets.only(bottom: 8),
                       padding: const EdgeInsets.all(12),
                       decoration: BoxDecoration(
-                        color: isSelected ? _lightGreenBg : WarnaAplikasi.surfaceLight,
+                        color: isSelected ? _lightGreenBg : _surfaceBg,
                         borderRadius: BorderRadius.circular(12),
                         border: Border.all(
                             color: isSelected ? _primaryGreen : _borderColor,
@@ -235,11 +237,11 @@ class _AddSaleScreenState extends State<AddSaleScreen> {
                 // Harvest reference info
                 Container(
                   padding: const EdgeInsets.all(10),
-                  decoration: BoxDecoration(color: WarnaAplikasi.surfaceLight, borderRadius: BorderRadius.circular(10)),
-                  child: const Row(
+                  decoration: BoxDecoration(color: _surfaceBg, borderRadius: BorderRadius.circular(10)),
+                  child: Row(
                     children: [
                       Icon(Icons.info_outline_rounded, size: 13, color: _textLight),
-                      SizedBox(width: 6),
+                      const SizedBox(width: 6),
                       Expanded(
                         child: Text(
                           'Stok Lumbung saat ini: 4.850 Kg',
@@ -267,7 +269,7 @@ class _AddSaleScreenState extends State<AddSaleScreen> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             // Date
-            const Text('Hari / Tanggal Transaksi',
+            Text('Hari / Tanggal Transaksi',
                 style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: _textDark)),
             const SizedBox(height: 8),
             GestureDetector(
@@ -291,7 +293,7 @@ class _AddSaleScreenState extends State<AddSaleScreen> {
               child: Container(
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
-                    color: WarnaAplikasi.surfaceLight,
+                    color: _surfaceBg,
                     borderRadius: BorderRadius.circular(12),
                     border: Border.all(color: _borderColor)),
                 child: Row(
@@ -300,19 +302,19 @@ class _AddSaleScreenState extends State<AddSaleScreen> {
                     const SizedBox(width: 10),
                     Text(
                         _selectedDate != null ? _formatDate(_selectedDate!) : 'Pilih Tanggal',
-                        style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: _textDark)),
+                        style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: _textDark)),
                     const Spacer(),
-                    const Icon(Icons.chevron_right_rounded, color: _textLight, size: 18),
+                    Icon(Icons.chevron_right_rounded, color: _textLight, size: 18),
                   ],
                 ),
               ),
             ),
             const SizedBox(height: 16),
             // Weight
-            const Text('Berapa Banyak yang Ditimbang?',
+            Text('Berapa Banyak yang Ditimbang?',
                 style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: _textDark)),
             const SizedBox(height: 6),
-            const Text('Stok Lumbung saat ini: 2.350 Kg',
+            Text('Stok Lumbung saat ini: 2.350 Kg',
                 style: TextStyle(fontSize: 11, color: _textLight)),
             const SizedBox(height: 8),
             // Quick amount buttons
@@ -334,7 +336,7 @@ class _AddSaleScreenState extends State<AddSaleScreen> {
                       margin: const EdgeInsets.only(right: 6),
                       padding: const EdgeInsets.symmetric(vertical: 8),
                       decoration: BoxDecoration(
-                        color: label == 'Borong Semua' ? _primaryGreen : WarnaAplikasi.surfaceLight,
+                        color: label == 'Borong Semua' ? _primaryGreen : _surfaceBg,
                         borderRadius: BorderRadius.circular(8),
                         border: Border.all(color: label == 'Borong Semua' ? _primaryGreen : _borderColor),
                       ),
@@ -354,7 +356,7 @@ class _AddSaleScreenState extends State<AddSaleScreen> {
             _buildInput('Berat (Kg)', _weightController, suffix: 'Kg', keyboardType: TextInputType.number),
             const SizedBox(height: 14),
             // Price
-            const Text('Kesepakatan Hargaper Kg',
+            Text('Kesepakatan Hargaper Kg',
                 style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: _textDark)),
             const SizedBox(height: 8),
             // HPP reference
@@ -381,7 +383,7 @@ class _AddSaleScreenState extends State<AddSaleScreen> {
   Widget _buildInput(String hint, TextEditingController controller, {String? suffix, String? prefix, TextInputType? keyboardType}) {
     return Container(
       decoration: BoxDecoration(
-          color: WarnaAplikasi.surfaceLight,
+          color: _surfaceBg,
           borderRadius: BorderRadius.circular(12),
           border: Border.all(color: _borderColor)),
       child: Row(
@@ -400,17 +402,17 @@ class _AddSaleScreenState extends State<AddSaleScreen> {
               onChanged: (_) => setState(() {}),
               decoration: InputDecoration(
                 hintText: hint,
-                hintStyle: const TextStyle(color: _textLight, fontSize: 13),
+                hintStyle: TextStyle(color: _textLight, fontSize: 13),
                 border: InputBorder.none,
                 contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
               ),
-              style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: _textDark),
+              style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: _textDark),
             ),
           ),
           if (suffix != null)
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 12),
-              child: Text(suffix, style: const TextStyle(fontSize: 13, color: _textLight)),
+              child: Text(suffix, style: TextStyle(fontSize: 13, color: _textLight)),
             ),
         ],
       ),
@@ -499,10 +501,10 @@ class _AddSaleScreenState extends State<AddSaleScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text('Siapa yang Membeli?',
+            Text('Siapa yang Membeli?',
                 style: TextStyle(fontSize: 13, fontWeight: FontWeight.w800, color: _textDark)),
             const SizedBox(height: 4),
-            const Text('Pilih golongan pembeli atau mitra yang mau memyai panen',
+            Text('Pilih golongan pembeli atau mitra yang mau memyai panen',
                 style: TextStyle(fontSize: 11, color: _textLight)),
             const SizedBox(height: 12),
             ...buyers.asMap().entries.map((e) {
@@ -515,7 +517,7 @@ class _AddSaleScreenState extends State<AddSaleScreen> {
                   margin: const EdgeInsets.only(bottom: 8),
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
-                    color: selected ? _lightGreenBg : WarnaAplikasi.surfaceLight,
+                    color: selected ? _lightGreenBg : _surfaceBg,
                     borderRadius: BorderRadius.circular(12),
                     border: Border.all(color: selected ? _primaryGreen : _borderColor, width: selected ? 1.5 : 1),
                   ),
@@ -560,7 +562,7 @@ class _AddSaleScreenState extends State<AddSaleScreen> {
                             ),
                             const SizedBox(height: 3),
                             Text(buyer.subtitle,
-                                style: const TextStyle(fontSize: 10.5, color: _textLight, height: 1.3)),
+                                style: TextStyle(fontSize: 10.5, color: _textLight, height: 1.3)),
                           ],
                         ),
                       ),
@@ -571,13 +573,13 @@ class _AddSaleScreenState extends State<AddSaleScreen> {
             }),
             const SizedBox(height: 12),
             // Buyer name
-            const Text('Nama Kontak yang Dikenal',
+            Text('Nama Kontak yang Dikenal',
                 style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: _textDark)),
             const SizedBox(height: 8),
             _buildInputStatic('Bpk. H. Sukirman (Pengurus Koperasi)'),
             const SizedBox(height: 10),
             // Phone
-            const Text('No. HP / Whatsapp (jika ada Kontak / Koordinasi)',
+            Text('No. HP / Whatsapp (jika ada Kontak / Koordinasi)',
                 style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: _textDark)),
             const SizedBox(height: 8),
             _buildInputStatic('0812 8899 7711'),
@@ -591,13 +593,13 @@ class _AddSaleScreenState extends State<AddSaleScreen> {
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-          color: WarnaAplikasi.surfaceLight,
+          color: _surfaceBg,
           borderRadius: BorderRadius.circular(12),
           border: Border.all(color: _borderColor)),
       child: Row(
         children: [
-          Expanded(child: Text(value, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: _textDark))),
-          const Icon(Icons.chevron_right_rounded, color: _textLight, size: 18),
+          Expanded(child: Text(value, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: _textDark))),
+          Icon(Icons.chevron_right_rounded, color: _textLight, size: 18),
         ],
       ),
     );
@@ -612,7 +614,7 @@ class _AddSaleScreenState extends State<AddSaleScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text('Cara Pembayaran    Sudah Dipilih',
+            Text('Cara Pembayaran    Sudah Dipilih',
                 style: TextStyle(fontSize: 13, fontWeight: FontWeight.w800, color: _textDark)),
             const SizedBox(height: 12),
             // Payment options
@@ -639,7 +641,7 @@ class _AddSaleScreenState extends State<AddSaleScreen> {
         duration: const Duration(milliseconds: 150),
         padding: const EdgeInsets.all(12),
         decoration: BoxDecoration(
-          color: selected ? _lightGreenBg : WarnaAplikasi.surfaceLight,
+          color: selected ? _lightGreenBg : _surfaceBg,
           borderRadius: BorderRadius.circular(12),
           border: Border.all(color: selected ? _primaryGreen : _borderColor, width: selected ? 1.5 : 1),
         ),
@@ -668,7 +670,7 @@ class _AddSaleScreenState extends State<AddSaleScreen> {
                 children: [
                   Text(title, style: TextStyle(fontSize: 12, fontWeight: selected ? FontWeight.w800 : FontWeight.w600, color: _textDark)),
                   const SizedBox(height: 2),
-                  Text(subtitle, style: const TextStyle(fontSize: 10.5, color: _textLight, height: 1.3)),
+                  Text(subtitle, style: TextStyle(fontSize: 10.5, color: _textLight, height: 1.3)),
                 ],
               ),
             ),
@@ -687,7 +689,7 @@ class _AddSaleScreenState extends State<AddSaleScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text('Foto Timbangan / Nota    Bolehkosongkan bila tidak ada',
+            Text('Foto Timbangan / Nota    Bolehkosongkan bila tidak ada',
                 style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: _textDark)),
             const SizedBox(height: 10),
             GestureDetector(
@@ -696,7 +698,7 @@ class _AddSaleScreenState extends State<AddSaleScreen> {
                 width: double.infinity,
                 height: 100,
                 decoration: BoxDecoration(
-                  color: WarnaAplikasi.surfaceLight,
+                  color: _surfaceBg,
                   borderRadius: BorderRadius.circular(12),
                   border: Border.all(color: _borderColor, style: BorderStyle.solid, width: 1.5),
                 ),
@@ -709,7 +711,7 @@ class _AddSaleScreenState extends State<AddSaleScreen> {
                       child: const Icon(Icons.add_a_photo_rounded, color: _primaryGreen, size: 22),
                     ),
                     const SizedBox(height: 6),
-                    const Text('Jepret Nota Baru\nKamera HP saja',
+                    Text('Jepret Nota Baru\nKamera HP saja',
                         textAlign: TextAlign.center,
                         style: TextStyle(fontSize: 11, color: _textLight, height: 1.3)),
                   ],
@@ -731,21 +733,21 @@ class _AddSaleScreenState extends State<AddSaleScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text('Catatan Tambahan (Opsional)',
+            Text('Catatan Tambahan (Opsional)',
                 style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: _textDark)),
             const SizedBox(height: 10),
             Container(
               decoration: BoxDecoration(
-                  color: WarnaAplikasi.surfaceLight,
+                  color: _surfaceBg,
                   borderRadius: BorderRadius.circular(12),
                   border: Border.all(color: _borderColor)),
-              child: const TextField(
+              child: TextField(
                 maxLines: 3,
                 decoration: InputDecoration(
                   hintText: 'Berasal dari Kebun Sosial, kadar air antam 16%, langsung dianglur armada trk.',
                   hintStyle: TextStyle(color: _textLight, fontSize: 12),
                   border: InputBorder.none,
-                  contentPadding: EdgeInsets.all(12),
+                  contentPadding: const EdgeInsets.all(12),
                 ),
                 style: TextStyle(fontSize: 13, color: _textDark, height: 1.4),
               ),
@@ -789,7 +791,7 @@ class _AddSaleScreenState extends State<AddSaleScreen> {
           const SizedBox(height: 10),
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text('Nanti Dulu / Kembali',
+            child: Text('Nanti Dulu / Kembali',
                 style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: _textLight)),
           ),
         ],

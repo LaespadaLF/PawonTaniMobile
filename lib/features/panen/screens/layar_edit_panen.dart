@@ -36,7 +36,6 @@ class _EditHarvestScreenState extends State<EditHarvestScreen> {
   bool _isLoadingLahan = true;
   bool _isSaving = false;
 
-  late CropType _cropType;
   late String _commodity;
   late TextEditingController _varietasController;
   late DateTime _harvestDate;
@@ -65,7 +64,6 @@ class _EditHarvestScreenState extends State<EditHarvestScreen> {
     _keptOldPhotos
       ..clear()
       ..addAll(widget.item.photos.where((p) => p.trim().isNotEmpty));
-    _cropType = widget.item.cropType;
     _commodity = widget.item.subtitle;
     _varietasController = TextEditingController(text: widget.item.title);
     _harvestDate = DateTime.tryParse(widget.item.date) ?? DateTime.now();
@@ -140,20 +138,26 @@ class _EditHarvestScreenState extends State<EditHarvestScreen> {
 
   Future<void> _pickPhoto() async {
     final picker = ImagePicker();
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final sheetBg = isDark ? const Color(0xFF1D2420) : Colors.white;
+    final titleColor = isDark ? const Color(0xFFF1F5F2) : WarnaAplikasi.primaryDark;
+    final iconColor = isDark ? const Color(0xFF81C784) : WarnaAplikasi.primary;
+
     final source = await showModalBottomSheet<ImageSource>(
       context: context,
+      backgroundColor: sheetBg,
       shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
       builder: (ctx) => SafeArea(
         child: Wrap(
           children: [
             ListTile(
-              leading: const Icon(Icons.camera_alt_rounded, color: WarnaAplikasi.primary),
-              title: const Text('Kamera Langsung'),
+              leading: Icon(Icons.camera_alt_rounded, color: iconColor),
+              title: Text('Kamera Langsung', style: TextStyle(color: titleColor)),
               onTap: () => Navigator.pop(ctx, ImageSource.camera),
             ),
             ListTile(
-              leading: const Icon(Icons.photo_library_rounded, color: WarnaAplikasi.primary),
-              title: const Text('Pilih dari Galeri (Bisa Banyak)'),
+              leading: Icon(Icons.photo_library_rounded, color: iconColor),
+              title: Text('Pilih dari Galeri (Bisa Banyak)', style: TextStyle(color: titleColor)),
               onTap: () => Navigator.pop(ctx, ImageSource.gallery),
             ),
           ],
@@ -212,7 +216,7 @@ class _EditHarvestScreenState extends State<EditHarvestScreen> {
     final dateIso = '${_harvestDate.year}-${_harvestDate.month.toString().padLeft(2, '0')}-${_harvestDate.day.toString().padLeft(2, '0')}';
     final payload = <String, dynamic>{
       if (_selectedItemLahan != null) 'id_lahan': _selectedItemLahan!.id,
-      'komoditas_nama': _cropType.displayName,
+      'komoditas_nama': widget.item.displayKomoditas,
       'varietas': _varietasController.text.trim().isNotEmpty ? _varietasController.text.trim() : widget.item.title,
       'jenis_panen': _commodity,
       'tanggal_panen': dateIso,
@@ -301,7 +305,7 @@ class _EditHarvestScreenState extends State<EditHarvestScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: WarnaAplikasi.primaryBackground,
+      backgroundColor: WarnaAplikasi.getBackgroundColor(context),
       body: SafeArea(
         child: Column(
           children: [

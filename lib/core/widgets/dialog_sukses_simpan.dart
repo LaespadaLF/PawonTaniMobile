@@ -50,12 +50,22 @@ class SaveSuccessDialog extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final dialogBg = isDark ? const Color(0xFF1D2420) : Colors.white;
+    final titleColor = isDark ? const Color(0xFFF1F5F2) : WarnaAplikasi.primaryDark;
+    final subColor = isDark ? const Color(0xFFA0B3A6) : const Color(0xFF5A7264);
+    final infoBoxBg = isDark ? const Color(0xFF141916) : const Color(0xFFEDF7F1);
+    final infoBoxBorder = isDark ? const Color(0xFF28332C) : WarnaAplikasi.greenPill;
+    final dividerColor = isDark ? const Color(0xFF28332C) : const Color(0xFFDCECE1);
+    final valueColor = isDark ? const Color(0xFFF1F5F2) : const Color(0xFF15261B);
+    final accentGreen = isDark ? const Color(0xFF81C784) : WarnaAplikasi.primary;
+
     final weightStr = _formatNumber(item.weightKg);
     final tonStr = item.weightTon.toStringAsFixed(2).replaceAll('.', ',');
 
     return Dialog(
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
-      backgroundColor: Colors.white,
+      backgroundColor: dialogBg,
       insetPadding: const EdgeInsets.symmetric(horizontal: 24, vertical: 24),
       child: Stack(
         children: [
@@ -71,10 +81,10 @@ class SaveSuccessDialog extends StatelessWidget {
                 decoration: const BoxDecoration(
                   shape: BoxShape.circle,
                 ),
-                child: const Icon(
+                child: Icon(
                   Icons.close_rounded,
                   size: 20,
-                  color: Color(0xFF708577),
+                  color: subColor,
                 ),
               ),
             ),
@@ -88,8 +98,8 @@ class SaveSuccessDialog extends StatelessWidget {
                 Container(
                   width: 68,
                   height: 68,
-                  decoration: const BoxDecoration(
-                    color: Color(0xFFE2F4E7),
+                  decoration: BoxDecoration(
+                    color: isDark ? const Color(0xFF243328) : const Color(0xFFE2F4E7),
                     shape: BoxShape.circle,
                   ),
                   child: Center(
@@ -111,12 +121,12 @@ class SaveSuccessDialog extends StatelessWidget {
                 const SizedBox(height: 16),
 
                 // Title
-                const Text(
+                Text(
                   'Data Panen Berhasil Disimpan!',
                   style: TextStyle(
                     fontSize: 17.5,
                     fontWeight: FontWeight.w800,
-                    color: WarnaAplikasi.primaryDark,
+                    color: titleColor,
                     letterSpacing: -0.3,
                   ),
                   textAlign: TextAlign.center,
@@ -127,18 +137,18 @@ class SaveSuccessDialog extends StatelessWidget {
                 RichText(
                   textAlign: TextAlign.center,
                   text: TextSpan(
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 12,
-                      color: Color(0xFF5A7264),
+                      color: subColor,
                       height: 1.4,
                     ),
                     children: [
                       const TextSpan(text: 'Pencatatan hasil panen '),
                       TextSpan(
                         text: '${item.title} ($weightStr Kg)',
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontWeight: FontWeight.w700,
-                          color: WarnaAplikasi.primaryDark,
+                          color: titleColor,
                         ),
                       ),
                       const TextSpan(
@@ -155,10 +165,10 @@ class SaveSuccessDialog extends StatelessWidget {
                   padding:
                       const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
                   decoration: BoxDecoration(
-                    color: const Color(0xFFEDF7F1),
+                    color: infoBoxBg,
                     borderRadius: BorderRadius.circular(16),
                     border: Border.all(
-                      color: WarnaAplikasi.greenPill,
+                      color: infoBoxBorder,
                       width: 1,
                     ),
                   ),
@@ -166,22 +176,24 @@ class SaveSuccessDialog extends StatelessWidget {
                     children: [
                       // Row 1: Komoditas
                       _buildInfoRow(
+                        context: context,
                         icon: Icons.eco_outlined,
                         label: 'Komoditas',
                         valueWidget: Text(
-                          item.cropType.displayName,
-                          style: const TextStyle(
+                          item.displayKomoditas,
+                          style: TextStyle(
                             fontSize: 12.5,
                             fontWeight: FontWeight.w800,
-                            color: Color(0xFF15261B),
+                            color: valueColor,
                             letterSpacing: 0.3,
                           ),
                         ),
                       ),
-                      const Divider(color: Color(0xFFDCECE1), height: 16),
+                      Divider(color: dividerColor, height: 16),
 
                       // Row 2: Total Bobot
                       _buildInfoRow(
+                        context: context,
                         icon: Icons.hourglass_bottom_rounded,
                         label: 'Total Bobot',
                         valueWidget: RichText(
@@ -189,61 +201,63 @@ class SaveSuccessDialog extends StatelessWidget {
                             children: [
                               TextSpan(
                                 text: '$weightStr Kg ',
-                                style: const TextStyle(
+                                style: TextStyle(
                                   fontSize: 12.5,
                                   fontWeight: FontWeight.w800,
-                                  color: WarnaAplikasi.primary,
+                                  color: accentGreen,
                                 ),
                               ),
                               TextSpan(
                                 text: '($tonStr Ton)',
-                                style: const TextStyle(
+                                style: TextStyle(
                                   fontSize: 11,
-                                  color: Color(0xFF556C5E),
+                                  color: subColor,
                                 ),
                               ),
                             ],
                           ),
                         ),
                       ),
-                      const Divider(color: Color(0xFFDCECE1), height: 16),
+                      Divider(color: dividerColor, height: 16),
 
                       // Row 3: Petak Lahan
                       _buildInfoRow(
+                        context: context,
                         icon: Icons.location_on_outlined,
                         label: 'Petak Lahan',
                         valueWidget: Text(
                           item.location.contains('Petak')
                               ? '${item.location.replaceAll('Petak ', '')} Blok A'
                               : item.location,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 12,
                             fontWeight: FontWeight.w700,
-                            color: Color(0xFF15261B),
+                            color: valueColor,
                           ),
                         ),
                       ),
-                      const Divider(color: Color(0xFFDCECE1), height: 16),
+                      Divider(color: dividerColor, height: 16),
 
                       // Row 4: Status
                       _buildInfoRow(
+                        context: context,
                         icon: Icons.hourglass_top_rounded,
                         label: 'Status',
                         valueWidget: Container(
                           padding: const EdgeInsets.symmetric(
                               horizontal: 8, vertical: 3),
                           decoration: BoxDecoration(
-                            color: const Color(0xFFDEEFE4),
+                            color: isDark ? const Color(0xFF243328) : const Color(0xFFDEEFE4),
                             borderRadius: BorderRadius.circular(10),
                           ),
-                          child: const Row(
+                          child: Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
                               Text(
                                 '● ',
                                 style: TextStyle(
                                   fontSize: 9,
-                                  color: WarnaAplikasi.primary,
+                                  color: accentGreen,
                                 ),
                               ),
                               Text(
@@ -251,7 +265,7 @@ class SaveSuccessDialog extends StatelessWidget {
                                 style: TextStyle(
                                   fontSize: 10,
                                   fontWeight: FontWeight.w700,
-                                  color: WarnaAplikasi.primary,
+                                  color: accentGreen,
                                 ),
                               ),
                             ],
@@ -312,22 +326,22 @@ class SaveSuccessDialog extends StatelessWidget {
                           padding: const EdgeInsets.all(2),
                           decoration: BoxDecoration(
                             border: Border.all(
-                                color: WarnaAplikasi.primary, width: 1.2),
+                                color: accentGreen, width: 1.2),
                             borderRadius: BorderRadius.circular(4),
                           ),
-                          child: const Icon(
+                          child: Icon(
                             Icons.picture_as_pdf_outlined,
                             size: 14,
-                            color: WarnaAplikasi.primary,
+                            color: accentGreen,
                           ),
                         ),
                         const SizedBox(width: 8),
-                        const Text(
+                        Text(
                           'Cetak / Unduh Bukti PDF',
                           style: TextStyle(
                             fontSize: 12.5,
                             fontWeight: FontWeight.w700,
-                            color: WarnaAplikasi.primary,
+                            color: accentGreen,
                           ),
                         ),
                       ],
@@ -339,12 +353,12 @@ class SaveSuccessDialog extends StatelessWidget {
                 // Text Button: Kembali ke Daftar Panen
                 TextButton(
                   onPressed: onBackToList,
-                  child: const Text(
+                  child: Text(
                     'Kembali ke Daftar Panen',
                     style: TextStyle(
                       fontSize: 12,
                       fontWeight: FontWeight.w600,
-                      color: Color(0xFF5A7264),
+                      color: subColor,
                     ),
                   ),
                 ),
@@ -357,19 +371,22 @@ class SaveSuccessDialog extends StatelessWidget {
   }
 
   Widget _buildInfoRow({
+    required BuildContext context,
     required IconData icon,
     required String label,
     required Widget valueWidget,
   }) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final rowColor = isDark ? const Color(0xFFA0B3A6) : const Color(0xFF556C5E);
     return Row(
       children: [
-        Icon(icon, size: 15, color: const Color(0xFF556C5E)),
+        Icon(icon, size: 15, color: rowColor),
         const SizedBox(width: 8),
         Text(
           label,
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 11.5,
-            color: Color(0xFF556C5E),
+            color: rowColor,
           ),
         ),
         const Spacer(),

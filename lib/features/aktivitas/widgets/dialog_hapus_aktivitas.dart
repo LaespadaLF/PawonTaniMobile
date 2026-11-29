@@ -29,8 +29,17 @@ class DeleteActivityDialog extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final dialogBg = isDark ? const Color(0xFF1D2420) : Colors.white;
+    final titleColor = isDark ? const Color(0xFFF1F5F2) : WarnaAplikasi.primaryDark;
+    final subColor = isDark ? const Color(0xFFA0B3A6) : WarnaAplikasi.textDarkGreenMedium;
+    final warnBg = isDark ? const Color(0xFF2E1C1C) : WarnaAplikasi.errorRedBg;
+    final warnBorder = isDark ? const Color(0xFF5C2828) : WarnaAplikasi.errorRedBorder;
+    final warnText = isDark ? const Color(0xFFFCA5A5) : WarnaAplikasi.errorRedBright;
+    final borderColor = isDark ? const Color(0xFF28332C) : WarnaAplikasi.errorRedBgLight;
+
     return Dialog(
-      backgroundColor: Colors.white,
+      backgroundColor: dialogBg,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(20),
       ),
@@ -49,13 +58,13 @@ class DeleteActivityDialog extends StatelessWidget {
                 child: Container(
                   padding: const EdgeInsets.all(4),
                   decoration: BoxDecoration(
-                    color: WarnaAplikasi.bgPaleGreen,
+                    color: isDark ? const Color(0xFF28332C) : WarnaAplikasi.bgPaleGreen,
                     shape: BoxShape.circle,
                   ),
-                  child: const Icon(
+                  child: Icon(
                     Icons.close_rounded,
                     size: 18,
-                    color: WarnaAplikasi.textGrayMedium,
+                    color: subColor,
                   ),
                 ),
               ),
@@ -65,14 +74,14 @@ class DeleteActivityDialog extends StatelessWidget {
             Container(
               width: 56,
               height: 56,
-              decoration: const BoxDecoration(
-                color: WarnaAplikasi.errorRedBg,
+              decoration: BoxDecoration(
+                color: warnBg,
                 shape: BoxShape.circle,
               ),
-              child: const Center(
+              child: Center(
                 child: Icon(
                   Icons.delete_outline_rounded,
-                  color: WarnaAplikasi.errorRedDark,
+                  color: isDark ? const Color(0xFFF87171) : WarnaAplikasi.errorRedDark,
                   size: 28,
                 ),
               ),
@@ -80,13 +89,13 @@ class DeleteActivityDialog extends StatelessWidget {
             const SizedBox(height: 14),
 
             // Title
-            const Text(
+            Text(
               'Hapus Catatan Aktivitas Ini?',
               textAlign: TextAlign.center,
               style: TextStyle(
                 fontSize: 17,
                 fontWeight: FontWeight.w800,
-                color: WarnaAplikasi.primaryDark,
+                color: titleColor,
               ),
             ),
             const SizedBox(height: 8),
@@ -95,18 +104,18 @@ class DeleteActivityDialog extends StatelessWidget {
             RichText(
               textAlign: TextAlign.center,
               text: TextSpan(
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 12.5,
-                  color: WarnaAplikasi.textDarkGreenMedium,
+                  color: subColor,
                   height: 1.45,
                 ),
                 children: [
                   const TextSpan(text: 'Apakah Anda yakin ingin menghapus catatan aktivitas '),
                   TextSpan(
                     text: '${item.title} - ${item.cropName} (${item.date})',
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontWeight: FontWeight.w700,
-                      color: WarnaAplikasi.primaryDark,
+                      color: titleColor,
                     ),
                   ),
                   const TextSpan(text: '? Tindakan ini tidak dapat dibatalkan.'),
@@ -119,28 +128,28 @@ class DeleteActivityDialog extends StatelessWidget {
             Container(
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
-                color: WarnaAplikasi.errorRedBg,
+                color: warnBg,
                 borderRadius: BorderRadius.circular(12),
                 border: Border.all(
-                  color: WarnaAplikasi.errorRedBorder,
+                  color: warnBorder,
                   width: 1,
                 ),
               ),
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Icon(
+                  Icon(
                     Icons.warning_amber_rounded,
-                    color: WarnaAplikasi.errorRedDark,
+                    color: isDark ? const Color(0xFFF87171) : WarnaAplikasi.errorRedDark,
                     size: 18,
                   ),
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(
                       'Data riwayat ${item.title.toLowerCase()}, catatan kondisi lapangan, dan foto dokumentasi pada petak ${item.location} akan terhapus secara permanen.',
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 11,
-                        color: WarnaAplikasi.errorRedBright,
+                        color: warnText,
                         height: 1.35,
                       ),
                     ),
@@ -184,9 +193,9 @@ class DeleteActivityDialog extends StatelessWidget {
               child: OutlinedButton(
                 onPressed: () => Navigator.pop(context, false),
                 style: OutlinedButton.styleFrom(
-                  foregroundColor: WarnaAplikasi.textDarkGreenMedium,
-                  side: const BorderSide(
-                    color: WarnaAplikasi.errorRedBgLight,
+                  foregroundColor: subColor,
+                  side: BorderSide(
+                    color: borderColor,
                     width: 1,
                   ),
                   shape: RoundedRectangleBorder(

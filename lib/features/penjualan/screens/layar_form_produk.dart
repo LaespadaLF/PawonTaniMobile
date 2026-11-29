@@ -65,7 +65,7 @@ class _LayarFormProdukState extends State<LayarFormProduk> {
     _selectedHarvest = h;
 
     _namaController = TextEditingController(
-      text: p?.namaProduk ?? (h != null ? '${h.cropType.displayName} - ${h.title}' : ''),
+      text: p?.namaProduk ?? (h != null ? '${h.displayKomoditas} - ${h.title}' : ''),
     );
     _deskripsiController = TextEditingController(
       text: p?.deskripsi ??
@@ -129,7 +129,7 @@ class _LayarFormProdukState extends State<LayarFormProduk> {
     }
 
     if (komoditasName == null && _selectedHarvest != null) {
-      komoditasName = _selectedHarvest!.cropType.displayName.toLowerCase();
+      komoditasName = _selectedHarvest!.displayKomoditas.toLowerCase();
     }
 
     if (komoditasName == null) {
@@ -191,7 +191,7 @@ class _LayarFormProdukState extends State<LayarFormProduk> {
   void _onSelectHarvest(HarvestItem h) {
     setState(() {
       _selectedHarvest = h;
-      _namaController.text = '${h.cropType.displayName} - ${h.title}';
+      _namaController.text = '${h.displayKomoditas} - ${h.title}';
       if (_deskripsiController.text.trim().isEmpty || _deskripsiController.text.contains('Hasil panen segar')) {
         _deskripsiController.text =
             'Hasil panen segar berkualitas Grade ${h.qualityGrade}. Lokasi lahan: ${h.location}. Tercatat resmi pada ${h.date}.';
@@ -205,8 +205,8 @@ class _LayarFormProdukState extends State<LayarFormProduk> {
       // Cocokkan id_komoditas jika ada di daftar komoditas
       final matchedKomoditas = _komoditasList.cast<ItemKomoditas?>().firstWhere(
         (k) => k != null && (
-          k.namaKomoditas.toLowerCase().contains(h.cropType.displayName.toLowerCase()) ||
-          h.cropType.displayName.toLowerCase().contains(k.namaKomoditas.toLowerCase())
+          k.namaKomoditas.toLowerCase().contains(h.displayKomoditas.toLowerCase()) ||
+          h.displayKomoditas.toLowerCase().contains(k.namaKomoditas.toLowerCase())
         ),
         orElse: () => null,
       );
@@ -516,8 +516,14 @@ class _LayarFormProdukState extends State<LayarFormProduk> {
   }
 
   void _showImageSourcePicker() {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final sheetBg = isDark ? const Color(0xFF1D2420) : Colors.white;
+    final titleColor = isDark ? const Color(0xFFF1F5F2) : WarnaAplikasi.textDark;
+    final iconColor = isDark ? const Color(0xFF81C784) : WarnaAplikasi.primary;
+
     showModalBottomSheet(
       context: context,
+      backgroundColor: sheetBg,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
@@ -525,16 +531,16 @@ class _LayarFormProdukState extends State<LayarFormProduk> {
         child: Wrap(
           children: [
             ListTile(
-              leading: const Icon(Icons.camera_alt_rounded, color: WarnaAplikasi.primary),
-              title: const Text('Ambil Foto Kamera'),
+              leading: Icon(Icons.camera_alt_rounded, color: iconColor),
+              title: Text('Ambil Foto Kamera', style: TextStyle(color: titleColor)),
               onTap: () {
                 Navigator.pop(ctx);
                 _pickImage(ImageSource.camera);
               },
             ),
             ListTile(
-              leading: const Icon(Icons.photo_library_rounded, color: WarnaAplikasi.primary),
-              title: const Text('Pilih dari Galeri'),
+              leading: Icon(Icons.photo_library_rounded, color: iconColor),
+              title: Text('Pilih dari Galeri', style: TextStyle(color: titleColor)),
               onTap: () {
                 Navigator.pop(ctx);
                 _pickImage(ImageSource.gallery);
@@ -549,10 +555,17 @@ class _LayarFormProdukState extends State<LayarFormProduk> {
   void _showKomoditasSearchDialog() {
     final searchController = TextEditingController();
     List<ItemKomoditas> filtered = List.from(_komoditasList);
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final sheetBg = isDark ? const Color(0xFF1D2420) : Colors.white;
+    final titleColor = isDark ? const Color(0xFFF1F5F2) : WarnaAplikasi.textDark;
+    final subColor = isDark ? const Color(0xFFA0B3A6) : WarnaAplikasi.textGray;
+    final inputFill = isDark ? const Color(0xFF141916) : WarnaAplikasi.bgInput;
+    final borderColor = isDark ? const Color(0xFF28332C) : WarnaAplikasi.border;
 
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
+      backgroundColor: sheetBg,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
@@ -574,32 +587,33 @@ class _LayarFormProdukState extends State<LayarFormProduk> {
                         height: 4,
                         margin: const EdgeInsets.only(bottom: 16),
                         decoration: BoxDecoration(
-                          color: WarnaAplikasi.border,
+                          color: borderColor,
                           borderRadius: BorderRadius.circular(10),
                         ),
                       ),
-                      const Text(
+                      Text(
                         'Pilih Komoditas',
-                        style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: WarnaAplikasi.textDark),
+                        style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: titleColor),
                       ),
                       const SizedBox(height: 14),
                       TextField(
                         controller: searchController,
                         autofocus: true,
+                        style: TextStyle(color: titleColor, fontSize: 13),
                         decoration: InputDecoration(
                           hintText: 'Cari nama komoditas...',
-                          hintStyle: const TextStyle(fontSize: 13, color: WarnaAplikasi.textGrayLight),
+                          hintStyle: TextStyle(fontSize: 13, color: subColor),
                           prefixIcon: const Icon(Icons.search_rounded, color: WarnaAplikasi.primary, size: 20),
                           filled: true,
-                          fillColor: WarnaAplikasi.bgInput,
+                          fillColor: inputFill,
                           contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
                           border: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(14),
-                            borderSide: const BorderSide(color: WarnaAplikasi.border),
+                            borderSide: BorderSide(color: borderColor),
                           ),
                           enabledBorder: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(14),
-                            borderSide: const BorderSide(color: WarnaAplikasi.border),
+                            borderSide: BorderSide(color: borderColor),
                           ),
                           focusedBorder: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(14),
@@ -617,16 +631,16 @@ class _LayarFormProdukState extends State<LayarFormProduk> {
                       const SizedBox(height: 10),
                       Expanded(
                         child: filtered.isEmpty
-                            ? const Center(
+                            ? Center(
                                 child: Text(
                                   'Komoditas tidak ditemukan',
-                                  style: TextStyle(color: WarnaAplikasi.textGray, fontSize: 13),
+                                  style: TextStyle(color: subColor, fontSize: 13),
                                 ),
                               )
                             : ListView.separated(
                                 controller: scrollController,
                                 itemCount: filtered.length,
-                                separatorBuilder: (_, _) => const Divider(height: 1, color: WarnaAplikasi.border),
+                                separatorBuilder: (_, _) => Divider(height: 1, color: borderColor),
                                 itemBuilder: (_, i) {
                                   final k = filtered[i];
                                   final isSelected = k.idKomoditas == _selectedKomoditasId;
@@ -637,7 +651,9 @@ class _LayarFormProdukState extends State<LayarFormProduk> {
                                       width: 36,
                                       height: 36,
                                       decoration: BoxDecoration(
-                                        color: isSelected ? WarnaAplikasi.primary : WarnaAplikasi.bgLightGreen,
+                                        color: isSelected
+                                            ? WarnaAplikasi.primary
+                                            : (isDark ? const Color(0xFF1A2E22) : WarnaAplikasi.bgLightGreen),
                                         borderRadius: BorderRadius.circular(10),
                                       ),
                                       child: Center(
@@ -646,7 +662,9 @@ class _LayarFormProdukState extends State<LayarFormProduk> {
                                           style: TextStyle(
                                             fontSize: 14,
                                             fontWeight: FontWeight.w700,
-                                            color: isSelected ? Colors.white : WarnaAplikasi.primary,
+                                            color: isSelected
+                                                ? Colors.white
+                                                : (isDark ? const Color(0xFF81C784) : WarnaAplikasi.primary),
                                           ),
                                         ),
                                       ),
@@ -739,7 +757,7 @@ class _LayarFormProdukState extends State<LayarFormProduk> {
                             children: [
                               Text(
                                 _selectedHarvest != null
-                                    ? '${_selectedHarvest!.cropType.displayName} - ${_selectedHarvest!.title}'
+                                    ? '${_selectedHarvest!.displayKomoditas} - ${_selectedHarvest!.title}'
                                     : (_isLoadingHarvest ? 'Memuat daftar panen...' : 'Pilih dari catatan panen'),
                                 style: TextStyle(
                                   fontSize: 13,
@@ -1313,7 +1331,7 @@ class _LayarFormProdukState extends State<LayarFormProduk> {
                             child: const Icon(Icons.eco_rounded, color: WarnaAplikasi.primary),
                           ),
                           title: Text(
-                            '${harvest.cropType.displayName} - ${harvest.title}',
+                            '${harvest.displayKomoditas} - ${harvest.title}',
                             style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700, color: titleColor),
                           ),
                           subtitle: Text(

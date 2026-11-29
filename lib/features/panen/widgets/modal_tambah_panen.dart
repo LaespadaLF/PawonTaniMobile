@@ -52,6 +52,15 @@ class _AddHarvestModalState extends State<AddHarvestModal> {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final sheetBg = isDark ? const Color(0xFF1D2420) : Colors.white;
+    final titleColor = isDark ? const Color(0xFFF1F5F2) : WarnaAplikasi.primaryDark;
+    final subColor = isDark ? const Color(0xFFA0B3A6) : WarnaAplikasi.textGray;
+    final dragColor = isDark ? const Color(0xFF3B4A40) : Colors.grey.shade300;
+    final unselectedBg = isDark ? const Color(0xFF141916) : WarnaAplikasi.bgCropUnselected;
+    final unselectedBorder = isDark ? const Color(0xFF28332C) : WarnaAplikasi.borderCropUnselected;
+    final unselectedText = isDark ? const Color(0xFFA0B3A6) : WarnaAplikasi.textCropUnselected;
+
     return Container(
       padding: EdgeInsets.only(
         top: 20,
@@ -59,9 +68,9 @@ class _AddHarvestModalState extends State<AddHarvestModal> {
         right: 20,
         bottom: MediaQuery.of(context).viewInsets.bottom + 20,
       ),
-      decoration: const BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      decoration: BoxDecoration(
+        color: sheetBg,
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
       ),
       child: SingleChildScrollView(
         child: Form(
@@ -75,24 +84,24 @@ class _AddHarvestModalState extends State<AddHarvestModal> {
                   width: 40,
                   height: 4,
                   decoration: BoxDecoration(
-                    color: Colors.grey.shade300,
+                    color: dragColor,
                     borderRadius: BorderRadius.circular(2),
                   ),
                 ),
               ),
               const SizedBox(height: 16),
-              const Text(
+              Text(
                 'Tambah Hasil Panen Baru',
                 style: TextStyle(
                   fontSize: 18,
                   fontWeight: FontWeight.w700,
-                  color: WarnaAplikasi.primaryDark,
+                  color: titleColor,
                 ),
               ),
               const SizedBox(height: 4),
-              const Text(
+              Text(
                 'Catat data hasil panen untuk proses verifikasi dan kemitraan lelang.',
-                style: TextStyle(fontSize: 12, color: WarnaAplikasi.textGray),
+                style: TextStyle(fontSize: 12, color: subColor),
               ),
               const SizedBox(height: 16),
 
@@ -108,12 +117,12 @@ class _AddHarvestModalState extends State<AddHarvestModal> {
                         decoration: BoxDecoration(
                           color: _selectedCrop == CropType.padi
                               ? WarnaAplikasi.primary
-                              : WarnaAplikasi.bgCropUnselected,
+                              : unselectedBg,
                           borderRadius: BorderRadius.circular(12),
                           border: Border.all(
                             color: _selectedCrop == CropType.padi
                                 ? WarnaAplikasi.primary
-                                : WarnaAplikasi.borderCropUnselected,
+                                : unselectedBorder,
                           ),
                         ),
                         child: Row(
@@ -124,7 +133,7 @@ class _AddHarvestModalState extends State<AddHarvestModal> {
                               size: 16,
                               color: _selectedCrop == CropType.padi
                                   ? Colors.white
-                                  : WarnaAplikasi.textCropUnselected,
+                                  : unselectedText,
                             ),
                             const SizedBox(width: 8),
                             Text(
@@ -134,7 +143,7 @@ class _AddHarvestModalState extends State<AddHarvestModal> {
                                 fontWeight: FontWeight.w600,
                                 color: _selectedCrop == CropType.padi
                                     ? Colors.white
-                                    : WarnaAplikasi.textCropUnselected,
+                                    : unselectedText,
                               ),
                             ),
                           ],
@@ -152,12 +161,12 @@ class _AddHarvestModalState extends State<AddHarvestModal> {
                         decoration: BoxDecoration(
                           color: _selectedCrop == CropType.jagung
                               ? WarnaAplikasi.primary
-                              : WarnaAplikasi.bgCropUnselected,
+                              : unselectedBg,
                           borderRadius: BorderRadius.circular(12),
                           border: Border.all(
                             color: _selectedCrop == CropType.jagung
                                 ? WarnaAplikasi.primary
-                                : WarnaAplikasi.borderCropUnselected,
+                                : unselectedBorder,
                           ),
                         ),
                         child: Row(
@@ -168,7 +177,7 @@ class _AddHarvestModalState extends State<AddHarvestModal> {
                               size: 16,
                               color: _selectedCrop == CropType.jagung
                                   ? Colors.white
-                                  : WarnaAplikasi.textCropUnselected,
+                                  : unselectedText,
                             ),
                             const SizedBox(width: 8),
                             Text(
@@ -178,7 +187,7 @@ class _AddHarvestModalState extends State<AddHarvestModal> {
                                 fontWeight: FontWeight.w600,
                                 color: _selectedCrop == CropType.jagung
                                     ? Colors.white
-                                    : WarnaAplikasi.textCropUnselected,
+                                    : unselectedText,
                               ),
                             ),
                           ],
@@ -326,19 +335,25 @@ class _AddHarvestModalState extends State<AddHarvestModal> {
   }
 
   InputDecoration _inputDecoration(String label, IconData icon) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final labelCol = isDark ? const Color(0xFFA0B3A6) : WarnaAplikasi.textGray;
+    final borderCol = isDark ? const Color(0xFF28332C) : WarnaAplikasi.borderInputEnabled;
+
     return InputDecoration(
       labelText: label,
-      labelStyle: const TextStyle(fontSize: 12, color: WarnaAplikasi.textGray),
-      prefixIcon: Icon(icon, size: 16, color: WarnaAplikasi.textGray),
+      labelStyle: TextStyle(fontSize: 12, color: labelCol),
+      prefixIcon: Icon(icon, size: 16, color: labelCol),
+      filled: isDark,
+      fillColor: isDark ? const Color(0xFF141916) : null,
       contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
       isDense: true,
       border: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
-        borderSide: const ColorBorderSide(),
+        borderSide: BorderSide(color: borderCol),
       ),
       enabledBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
-        borderSide: const BorderSide(color: WarnaAplikasi.borderInputEnabled),
+        borderSide: BorderSide(color: borderCol),
       ),
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),

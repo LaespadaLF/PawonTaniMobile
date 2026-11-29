@@ -42,12 +42,22 @@ class DeleteHarvestDialog extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final dialogBg = isDark ? const Color(0xFF1D2420) : Colors.white;
+    final titleColor = isDark ? const Color(0xFFF1F5F2) : WarnaAplikasi.primaryDark;
+    final subColor = isDark ? const Color(0xFFA0B3A6) : WarnaAplikasi.grayGreenDark;
+    final warnBg = isDark ? const Color(0xFF2E1C1C) : WarnaAplikasi.warningBoxBg;
+    final warnBorder = isDark ? const Color(0xFF5C2828) : WarnaAplikasi.warningBoxBorder;
+    final warnText = isDark ? const Color(0xFFFCA5A5) : WarnaAplikasi.errorRedText;
+    final cancelBg = isDark ? const Color(0xFF28332C) : WarnaAplikasi.bgButtonSecondary;
+    final cancelFg = isDark ? const Color(0xFFE2E9E4) : WarnaAplikasi.textCropUnselected;
+
     final harvestCode = item.harvestCode.isNotEmpty ? item.harvestCode : 'PN-202410-09';
     final weightStr = _formatNumber(item.weightKg);
 
     return Dialog(
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
-      backgroundColor: Colors.white,
+      backgroundColor: dialogBg,
       insetPadding: const EdgeInsets.symmetric(horizontal: 24, vertical: 24),
       child: Padding(
         padding: const EdgeInsets.all(22),
@@ -58,8 +68,8 @@ class DeleteHarvestDialog extends StatelessWidget {
             Container(
               width: 64,
               height: 64,
-              decoration: const BoxDecoration(
-                color: WarnaAplikasi.errorRedBgLight,
+              decoration: BoxDecoration(
+                color: isDark ? const Color(0xFF2E1C1C) : WarnaAplikasi.errorRedBgLight,
                 shape: BoxShape.circle,
               ),
               child: Center(
@@ -81,12 +91,12 @@ class DeleteHarvestDialog extends StatelessWidget {
             const SizedBox(height: 18),
 
             // Title
-            const Text(
+            Text(
               'Hapus Data Panen Ini?',
               style: TextStyle(
                 fontSize: 18,
                 fontWeight: FontWeight.w800,
-                color: WarnaAplikasi.primaryDark,
+                color: titleColor,
                 letterSpacing: -0.3,
               ),
               textAlign: TextAlign.center,
@@ -97,26 +107,26 @@ class DeleteHarvestDialog extends StatelessWidget {
             RichText(
               textAlign: TextAlign.center,
               text: TextSpan(
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 12.5,
-                  color: WarnaAplikasi.grayGreenDark,
+                  color: subColor,
                   height: 1.45,
                 ),
                 children: [
                   const TextSpan(text: 'Apakah Anda yakin ingin menghapus data panen '),
                   TextSpan(
                     text: '${item.title} (ID: $harvestCode)',
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontWeight: FontWeight.w700,
-                      color: WarnaAplikasi.primaryDark,
+                      color: titleColor,
                     ),
                   ),
                   const TextSpan(text: ' dengan bobot '),
                   TextSpan(
                     text: '$weightStr Kg',
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontWeight: FontWeight.w700,
-                      color: WarnaAplikasi.primaryDark,
+                      color: titleColor,
                     ),
                   ),
                   const TextSpan(text: '? Tindakan ini tidak dapat dibatalkan.'),
@@ -129,28 +139,28 @@ class DeleteHarvestDialog extends StatelessWidget {
             Container(
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
-                color: WarnaAplikasi.warningBoxBg,
+                color: warnBg,
                 borderRadius: BorderRadius.circular(14),
                 border: Border.all(
-                  color: WarnaAplikasi.warningBoxBorder,
+                  color: warnBorder,
                   width: 1,
                 ),
               ),
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Icon(
+                  Icon(
                     Icons.warning_rounded,
-                    color: WarnaAplikasi.errorRedDark,
+                    color: isDark ? const Color(0xFFF87171) : WarnaAplikasi.errorRedDark,
                     size: 18,
                   ),
                   const SizedBox(width: 8),
                   Expanded(
                     child: RichText(
                       text: TextSpan(
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 11,
-                          color: WarnaAplikasi.errorRedText,
+                          color: warnText,
                           height: 1.35,
                         ),
                         children: [
@@ -214,8 +224,8 @@ class DeleteHarvestDialog extends StatelessWidget {
               child: ElevatedButton(
                 onPressed: () => Navigator.pop(context, false),
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: WarnaAplikasi.bgButtonSecondary,
-                  foregroundColor: WarnaAplikasi.textCropUnselected,
+                  backgroundColor: cancelBg,
+                  foregroundColor: cancelFg,
                   elevation: 0,
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(24),

@@ -12,7 +12,6 @@ class LayarKalenderTanam extends StatefulWidget {
 class _LayarKalenderTanamState extends State<LayarKalenderTanam> {
   final DioClient _client = DioClient();
   bool _isLoading = true;
-  String? _errorMessage;
   Map<String, dynamic>? _kalenderData;
 
   @override
@@ -24,7 +23,6 @@ class _LayarKalenderTanamState extends State<LayarKalenderTanam> {
   Future<void> _loadKalenderData() async {
     setState(() {
       _isLoading = true;
-      _errorMessage = null;
     });
 
     try {
@@ -40,7 +38,6 @@ class _LayarKalenderTanamState extends State<LayarKalenderTanam> {
         });
       } else {
         setState(() {
-          _errorMessage = res.message;
           _isLoading = false;
         });
       }

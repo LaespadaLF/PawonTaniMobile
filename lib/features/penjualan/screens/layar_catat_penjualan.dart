@@ -48,7 +48,7 @@ class _RecordSaleScreenState extends State<RecordSaleScreen> {
     _selectedHarvest = h;
 
     _namaProdukController = TextEditingController(
-      text: p?.namaProduk ?? (h != null ? '${h.cropType.displayName} - ${h.title}' : ''),
+      text: p?.namaProduk ?? (h != null ? '${h.displayKomoditas} - ${h.title}' : ''),
     );
     _volumeController = TextEditingController(
       text: p != null
@@ -96,7 +96,7 @@ class _RecordSaleScreenState extends State<RecordSaleScreen> {
   void _onSelectHarvest(HarvestItem h) {
     setState(() {
       _selectedHarvest = h;
-      _namaProdukController.text = '${h.cropType.displayName} - ${h.title}';
+      _namaProdukController.text = '${h.displayKomoditas} - ${h.title}';
       if (h.weightKg > 0) {
         _volumeController.text = h.weightKg.toStringAsFixed(0);
       }
@@ -370,7 +370,7 @@ class _RecordSaleScreenState extends State<RecordSaleScreen> {
                         children: [
                           Text(
                             _selectedHarvest != null
-                                ? '${_selectedHarvest!.cropType.displayName} - ${_selectedHarvest!.title}'
+                                ? '${_selectedHarvest!.displayKomoditas} - ${_selectedHarvest!.title}'
                                 : (_isLoadingHarvest ? 'Memuat daftar panen...' : 'Pilih dari catatan panen'),
                             style: TextStyle(
                               fontSize: 13,
@@ -814,7 +814,7 @@ class _RecordSaleScreenState extends State<RecordSaleScreen> {
                             child: const Icon(Icons.eco_rounded, color: WarnaAplikasi.primary),
                           ),
                           title: Text(
-                            '${harvest.cropType.displayName} - ${harvest.title}',
+                            '${harvest.displayKomoditas} - ${harvest.title}',
                             style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700, color: titleColor),
                           ),
                           subtitle: Text(

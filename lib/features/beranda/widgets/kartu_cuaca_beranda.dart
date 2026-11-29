@@ -8,14 +8,22 @@ class HomeWeatherCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final cardBg = isDark ? const Color(0xFF1D2420) : Colors.white;
+    final borderColor = isDark ? const Color(0xFF28332C) : WarnaAplikasi.borderPale;
+    final titleColor = isDark ? const Color(0xFFF1F5F2) : WarnaAplikasi.primaryDark;
+    final subColor = isDark ? const Color(0xFFA0B3A6) : WarnaAplikasi.textGrayGreen;
+    final btnBg = isDark ? const Color(0xFF243328) : WarnaAplikasi.bgPaleGreen;
+    final btnTextColor = isDark ? const Color(0xFF81C784) : WarnaAplikasi.primary;
+
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: cardBg,
         borderRadius: BorderRadius.circular(18),
         border: Border.all(
-          color: WarnaAplikasi.borderPale,
+          color: borderColor,
           width: 1,
         ),
         boxShadow: const [
@@ -30,12 +38,12 @@ class HomeWeatherCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           // Title
-          const Text(
+          Text(
             'Cuaca Hari Ini',
             style: TextStyle(
               fontSize: 12.5,
               fontWeight: FontWeight.w700,
-              color: WarnaAplikasi.primaryDark,
+              color: titleColor,
             ),
           ),
           const SizedBox(height: 10),
@@ -55,12 +63,12 @@ class HomeWeatherCard extends StatelessWidget {
               const SizedBox(width: 10),
 
               // Temperature
-              const Text(
+              Text(
                 '28°C',
                 style: TextStyle(
                   fontSize: 24,
                   fontWeight: FontWeight.w800,
-                  color: WarnaAplikasi.primaryDark,
+                  color: titleColor,
                   letterSpacing: -0.5,
                 ),
               ),
@@ -72,12 +80,12 @@ class HomeWeatherCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const Text(
+                    Text(
                       'Cerah Berawan',
                       style: TextStyle(
                         fontSize: 11.5,
                         fontWeight: FontWeight.w700,
-                        color: WarnaAplikasi.primaryDark,
+                        color: titleColor,
                         height: 1.15,
                       ),
                       maxLines: 1,
@@ -85,20 +93,20 @@ class HomeWeatherCard extends StatelessWidget {
                     ),
                     const SizedBox(height: 2),
                     Row(
-                      children: const [
+                      children: [
                         Icon(
                           Icons.location_on_outlined,
                           size: 11,
-                          color: WarnaAplikasi.textGrayGreen,
+                          color: subColor,
                         ),
-                        SizedBox(width: 2),
+                        const SizedBox(width: 2),
                         Expanded(
                           child: Text(
                             'Lahan Sukamaju',
                             style: TextStyle(
                               fontSize: 10,
                               fontWeight: FontWeight.w500,
-                              color: WarnaAplikasi.textGrayGreen,
+                              color: subColor,
                             ),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
@@ -121,25 +129,25 @@ class HomeWeatherCard extends StatelessWidget {
                     vertical: 7,
                   ),
                   decoration: BoxDecoration(
-                    color: WarnaAplikasi.bgPaleGreen,
+                    color: btnBg,
                     borderRadius: BorderRadius.circular(20),
                   ),
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
-                    children: const [
+                    children: [
                       Text(
                         'Lihat detail',
                         style: TextStyle(
                           fontSize: 11,
                           fontWeight: FontWeight.w700,
-                          color: WarnaAplikasi.primary,
+                          color: btnTextColor,
                         ),
                       ),
-                      SizedBox(width: 3),
+                      const SizedBox(width: 3),
                       Icon(
                         Icons.chevron_right_rounded,
                         size: 14,
-                        color: WarnaAplikasi.primary,
+                        color: btnTextColor,
                       ),
                     ],
                   ),

@@ -195,7 +195,7 @@ class PanenPdfService {
                         ),
                         pw.SizedBox(height: 2),
                         pw.Text(
-                          item.title.isNotEmpty ? item.title : item.cropType.displayName,
+                          item.title.isNotEmpty ? item.title : item.displayKomoditas,
                           style: pw.TextStyle(
                             fontSize: 14,
                             fontWeight: pw.FontWeight.bold,

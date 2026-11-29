@@ -34,6 +34,15 @@ class _EditLandScreenState extends State<EditLandScreen> {
   bool _isMapInteractive = false;
   String? _selectedCropId;
   String _selectedSeason = 'MT-1 (Musim Hujan: Okt - Mar)';
+  String _selectedPenguasaan = 'Milik Sendiri';
+
+  static const List<String> _opsiPenguasaan = [
+    'Milik Sendiri',
+    'Sewa',
+    'Garap',
+    'Bagi Hasil',
+    'Lainnya',
+  ];
   bool _isSubmitting = false;
   bool _isDeleting = false;
   final List<XFile> _selectedImages = [];
@@ -60,6 +69,9 @@ class _EditLandScreenState extends State<EditLandScreen> {
         ? widget.item.musimTanam!
         : 'MT-1 (Musim Hujan)';
     _selectedCropId = widget.item.idKomoditas;
+    _selectedPenguasaan = widget.item.statusPenguasaan.isNotEmpty
+        ? widget.item.statusPenguasaan
+        : 'Milik Sendiri';
     _keptOldPhotos
       ..clear()
       ..addAll(widget.item.photos.where((p) => p.trim().isNotEmpty));
@@ -258,6 +270,35 @@ class _EditLandScreenState extends State<EditLandScreen> {
               ],
               const SizedBox(height: 16),
 
+              // Status Penguasaan
+              Text('Status Penguasaan Lahan', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12, color: titleColor)),
+              const SizedBox(height: 4),
+              Text('Dasar hukum penguasaan petak lahan yang digarap.', style: TextStyle(fontSize: 11, color: subtitleColor)),
+              const SizedBox(height: 8),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                decoration: BoxDecoration(
+                  color: inputFill,
+                  border: Border.all(color: borderColor),
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: DropdownButtonHideUnderline(
+                  child: DropdownButton<String>(
+                    value: _opsiPenguasaan.contains(_selectedPenguasaan) ? _selectedPenguasaan : 'Milik Sendiri',
+                    isExpanded: true,
+                    dropdownColor: isDark ? const Color(0xFF1D2420) : Colors.white,
+                    style: TextStyle(color: titleColor, fontSize: 13),
+                    items: _opsiPenguasaan
+                        .map((e) => DropdownMenuItem(value: e, child: Text(e)))
+                        .toList(),
+                    onChanged: (val) {
+                      if (val != null) setState(() => _selectedPenguasaan = val);
+                    },
+                  ),
+                ),
+              ),
+              const SizedBox(height: 16),
+
               // Location / Address Field
               RichText(text: TextSpan(children: [
                 TextSpan(text: 'Alamat & Lokasi Lahan ', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12, color: titleColor)),
@@ -447,12 +488,12 @@ class _EditLandScreenState extends State<EditLandScreen> {
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          Text('Lat: ${_latitudeController.text}', style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold)),
-                          Text('Long: ${_longitudeController.text}', style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold)),
+                          Text('Lat: ${_latitudeController.text}', style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: titleColor)),
+                          Text('Long: ${_longitudeController.text}', style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: titleColor)),
                           TextButton.icon(
                             onPressed: _bukaPetaPicker,
-                            icon: const Icon(Icons.edit, size: 14, color: WarnaAplikasi.primary),
-                            label: const Text('Ubah Titik Lokasi', style: TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: WarnaAplikasi.primaryDark)),
+                            icon: Icon(Icons.edit, size: 14, color: isDark ? const Color(0xFF81C784) : WarnaAplikasi.primary),
+                            label: Text('Ubah Titik Lokasi', style: TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: titleColor)),
                           ),
                         ],
                       ),
@@ -466,11 +507,11 @@ class _EditLandScreenState extends State<EditLandScreen> {
                 height: 36,
                 child: OutlinedButton.icon(
                   onPressed: _useCurrentLocation,
-                  icon: const Icon(Icons.location_searching, size: 14, color: WarnaAplikasi.primary),
-                  label: const Text('Perbarui Titik dengan GPS Perangkat', style: TextStyle(color: WarnaAplikasi.primary, fontSize: 12, fontWeight: FontWeight.bold)),
+                  icon: Icon(Icons.location_searching, size: 14, color: isDark ? const Color(0xFF81C784) : WarnaAplikasi.primary),
+                  label: Text('Perbarui Titik dengan GPS Perangkat', style: TextStyle(color: isDark ? const Color(0xFF81C784) : WarnaAplikasi.primary, fontSize: 12, fontWeight: FontWeight.bold)),
                   style: OutlinedButton.styleFrom(
-                    backgroundColor: WarnaAplikasi.backgroundLight,
-                    side: const BorderSide(color: WarnaAplikasi.border),
+                    backgroundColor: isDark ? const Color(0xFF1D2420) : WarnaAplikasi.backgroundLight,
+                    side: BorderSide(color: borderColor),
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                   ),
                 ),
@@ -710,7 +751,7 @@ class _EditLandScreenState extends State<EditLandScreen> {
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
                   decoration: BoxDecoration(
-                    color: WarnaAplikasi.bgLightGreen,
+                    color: isDark ? const Color(0xFF1A2E22) : WarnaAplikasi.bgLightGreen,
                     borderRadius: BorderRadius.circular(12),
                     border: Border.all(color: WarnaAplikasi.accentGreen.withValues(alpha: 0.5)),
                   ),
@@ -832,8 +873,8 @@ class _EditLandScreenState extends State<EditLandScreen> {
                     style: OutlinedButton.styleFrom(
                       padding: const EdgeInsets.symmetric(vertical: 14),
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
-                      side: const BorderSide(color: WarnaAplikasi.errorRedBorder),
-                      backgroundColor: WarnaAplikasi.errorRedBg,
+                      side: BorderSide(color: isDark ? const Color(0xFF7F1D1D) : WarnaAplikasi.errorRedBorder),
+                      backgroundColor: isDark ? const Color(0xFF3B1E1E) : WarnaAplikasi.errorRedBg,
                     ),
                   ),
                 ),
@@ -1031,8 +1072,16 @@ class _EditLandScreenState extends State<EditLandScreen> {
   }
 
   Future<void> _pickImage() async {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final sheetBg = isDark ? const Color(0xFF1D2420) : Colors.white;
+    final titleColor = isDark ? const Color(0xFFF1F5F2) : WarnaAplikasi.primaryDark;
+    final subColor = isDark ? const Color(0xFFA0B3A6) : WarnaAplikasi.textGrayLight;
+    final dragColor = isDark ? const Color(0xFF3B4A40) : Colors.grey.shade300;
+    final iconColor = isDark ? const Color(0xFF81C784) : WarnaAplikasi.primary;
+
     showModalBottomSheet(
       context: context,
+      backgroundColor: sheetBg,
       shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
       builder: (context) => SafeArea(
         child: Padding(
@@ -1043,15 +1092,15 @@ class _EditLandScreenState extends State<EditLandScreen> {
               Container(
                 width: 40,
                 height: 4,
-                decoration: BoxDecoration(color: Colors.grey.shade300, borderRadius: BorderRadius.circular(2)),
+                decoration: BoxDecoration(color: dragColor, borderRadius: BorderRadius.circular(2)),
               ),
               const SizedBox(height: 16),
-              Text('Ambil Foto dari...', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14, color: WarnaAplikasi.primaryDark)),
+              Text('Ambil Foto dari...', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14, color: titleColor)),
               const SizedBox(height: 12),
               ListTile(
-                leading: const Icon(Icons.camera_alt_outlined, color: WarnaAplikasi.primary),
-                title: const Text('Buka Kamera', style: TextStyle(fontWeight: FontWeight.bold)),
-                subtitle: const Text('Ambil foto langsung dari kamera', style: TextStyle(fontSize: 11, color: WarnaAplikasi.textGrayLight)),
+                leading: Icon(Icons.camera_alt_outlined, color: iconColor),
+                title: Text('Buka Kamera', style: TextStyle(fontWeight: FontWeight.bold, color: titleColor)),
+                subtitle: Text('Ambil foto langsung dari kamera', style: TextStyle(fontSize: 11, color: subColor)),
                 onTap: () async {
                   Navigator.pop(context);
                   final picker = ImagePicker();
@@ -1066,9 +1115,9 @@ class _EditLandScreenState extends State<EditLandScreen> {
                 },
               ),
               ListTile(
-                leading: const Icon(Icons.photo_library_outlined, color: WarnaAplikasi.primary),
-                title: const Text('Pilih dari Galeri', style: TextStyle(fontWeight: FontWeight.bold)),
-                subtitle: const Text('Pilih beberapa foto dari galeri', style: TextStyle(fontSize: 11, color: WarnaAplikasi.textGrayLight)),
+                leading: Icon(Icons.photo_library_outlined, color: iconColor),
+                title: Text('Pilih dari Galeri', style: TextStyle(fontWeight: FontWeight.bold, color: titleColor)),
+                subtitle: Text('Pilih beberapa foto dari galeri', style: TextStyle(fontSize: 11, color: subColor)),
                 onTap: () async {
                   Navigator.pop(context);
                   final picker = ImagePicker();
@@ -1118,6 +1167,7 @@ class _EditLandScreenState extends State<EditLandScreen> {
       'id_komoditas': _selectedCropId,
       'musim_tanam': _selectedSeason,
       'keterangan': _notesController.text.trim(),
+      'status_penguasaan': _selectedPenguasaan,
       'existing_photos': List<String>.from(_keptOldPhotos),
     };
 
