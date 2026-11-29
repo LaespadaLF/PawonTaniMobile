@@ -59,39 +59,56 @@ class AktivitasApiService {
           'image_url': a.imageUrl,
         }).toList();
         PawonDatabaseService.instance.cacheAktivitasList(cacheList);
+        return response;
+      }
+
+      // Jika response gagal (timeout / no internet)
+      if (!response.success) {
+        final offlineResponse = await _loadOfflineAktivitasList();
+        if (offlineResponse != null) {
+          return offlineResponse;
+        }
       }
 
       return response;
     } catch (e) {
-      // Fallback: baca dari SQLite lokal saat offline
-      try {
-        final localRows = await PawonDatabaseService.instance.getLocalAktivitasList();
-        if (localRows.isNotEmpty) {
-          final items = localRows.map((row) {
-            return PlantActivityItem(
-              id: row['id']?.toString() ?? '',
-              title: row['judul']?.toString() ?? 'Aktivitas',
-              cropName: row['komoditas']?.toString() ?? '',
-              category: ActivityCategory.fromString(row['kategori']?.toString()),
-              condition: PlantCondition.fromString(row['kondisi']?.toString()),
-              date: row['tanggal']?.toString() ?? '',
-              time: row['waktu']?.toString() ?? '',
-              location: row['lokasi']?.toString() ?? '',
-              blockArea: row['blok']?.toString() ?? '',
-              notes: row['catatan']?.toString() ?? '',
-              lahanId: row['lahan_id']?.toString(),
-              biaya: (row['biaya'] as num?)?.toDouble(),
-              imageUrl: row['foto_url']?.toString(),
-            );
-          }).toList();
-          return ApiResponse.success(
-            data: items,
-            message: 'Menampilkan data aktivitas dari penyimpanan offline.',
-          );
-        }
-      } catch (_) {}
+      final offlineResponse = await _loadOfflineAktivitasList();
+      if (offlineResponse != null) {
+        return offlineResponse;
+      }
       rethrow;
     }
+  }
+
+  /// Membaca data aktivitas offline dari SQLite
+  Future<ApiResponse<List<PlantActivityItem>>?> _loadOfflineAktivitasList() async {
+    try {
+      final localRows = await PawonDatabaseService.instance.getLocalAktivitasList();
+      if (localRows.isNotEmpty) {
+        final items = localRows.map((row) {
+          return PlantActivityItem(
+            id: row['id']?.toString() ?? '',
+            title: row['judul']?.toString() ?? 'Aktivitas',
+            cropName: row['komoditas']?.toString() ?? '',
+            category: ActivityCategory.fromString(row['kategori']?.toString()),
+            condition: PlantCondition.fromString(row['kondisi']?.toString()),
+            date: row['tanggal']?.toString() ?? '',
+            time: row['waktu']?.toString() ?? '',
+            location: row['lokasi']?.toString() ?? '',
+            blockArea: row['blok']?.toString() ?? '',
+            notes: row['catatan']?.toString() ?? '',
+            lahanId: row['lahan_id']?.toString(),
+            biaya: (row['biaya'] as num?)?.toDouble(),
+            imageUrl: row['foto_url']?.toString(),
+          );
+        }).toList();
+        return ApiResponse.success(
+          data: items,
+          message: 'Menampilkan data aktivitas dari penyimpanan offline.',
+        );
+      }
+    } catch (_) {}
+    return null;
   }
 
   /// Mengambil detail satu aktivitas berdasarkan ID.

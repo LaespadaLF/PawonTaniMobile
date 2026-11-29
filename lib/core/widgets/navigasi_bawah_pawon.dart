@@ -22,8 +22,11 @@ class PawonBottomNav extends StatelessWidget {
     ];
 
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final navBg = isDark ? const Color(0xFF1B2820) : Colors.white;
-    final borderColor = isDark ? const Color(0xFF2C3E32) : const Color(0xFFEBF0EC);
+    final navBg = isDark ? const Color(0xFF141916) : Colors.white;
+    final borderColor = isDark ? const Color(0xFF28332C) : const Color(0xFFEBF0EC);
+    final activePillColor = isDark ? const Color(0xFF233A2B) : WarnaAplikasi.greenPill;
+    final activeTextColor = isDark ? const Color(0xFF6EE7B7) : WarnaAplikasi.greenText;
+    final inactiveTextColor = isDark ? const Color(0xFF7A8F82) : const Color(0xFF869E90);
 
     return Container(
       decoration: BoxDecoration(
@@ -64,7 +67,7 @@ class PawonBottomNav extends StatelessWidget {
                       ),
                       decoration: BoxDecoration(
                         color: isSelected
-                            ? WarnaAplikasi.greenPill
+                            ? activePillColor
                             : Colors.transparent,
                         borderRadius: BorderRadius.circular(16),
                       ),
@@ -72,8 +75,8 @@ class PawonBottomNav extends StatelessWidget {
                         isSelected ? item.activeIcon : item.icon,
                         size: 20,
                         color: isSelected
-                            ? WarnaAplikasi.greenText
-                            : const Color(0xFF869E90),
+                            ? activeTextColor
+                            : inactiveTextColor,
                       ),
                     ),
                     const SizedBox(height: 2),
@@ -85,8 +88,8 @@ class PawonBottomNav extends StatelessWidget {
                         fontSize: 10,
                         fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
                         color: isSelected
-                            ? WarnaAplikasi.greenText
-                            : const Color(0xFF869E90),
+                            ? activeTextColor
+                            : inactiveTextColor,
                       ),
                     ),
                   ],

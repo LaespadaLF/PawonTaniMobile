@@ -17,43 +17,21 @@ class BerandaApiService {
   }) async {
     final queryParams = <String, dynamic>{};
 
-    // Jika lat & lon tidak diberikan, coba deteksi GPS perangkat secara halus
+    // Jika lat & lon tidak diberikan, ambil posisi terakhir secara instan tanpa blocking,
+    // biarkan GPS berjalan di background atau gunakan default jika belum ada.
     double? targetLat = lat;
     double? targetLon = lon;
 
     if (targetLat == null || targetLon == null) {
       try {
-        final serviceEnabled = await Geolocator.isLocationServiceEnabled();
-        if (serviceEnabled) {
-          var permission = await Geolocator.checkPermission();
-          if (permission == LocationPermission.denied) {
-            permission = await Geolocator.requestPermission();
-          }
-
-          if (permission == LocationPermission.whileInUse ||
-              permission == LocationPermission.always) {
-            // Ambil posisi GPS akurat dengan batas waktu 5 detik
-            Position? pos;
-            try {
-              pos = await Geolocator.getCurrentPosition(
-                locationSettings: const LocationSettings(
-                  accuracy: LocationAccuracy.medium,
-                  timeLimit: Duration(seconds: 5),
-                ),
-              );
-            } catch (_) {
-              // Jika timeout atau gagal, coba ambil posisi terakhir yang tersimpan
-              pos = await Geolocator.getLastKnownPosition();
-            }
-
-            if (pos != null) {
-              targetLat = pos.latitude;
-              targetLon = pos.longitude;
-            }
-          }
+        // Gunakan getLastKnownPosition agar instan tanpa menunggu lock satelit GPS (1-5 detik)
+        Position? pos = await Geolocator.getLastKnownPosition();
+        if (pos != null) {
+          targetLat = pos.latitude;
+          targetLon = pos.longitude;
         }
       } catch (_) {
-        // Fallback hening jika sensor GPS tidak aktif atau permission ditolak
+        // Fallback hening
       }
     }
 

@@ -2,13 +2,16 @@ import 'package:flutter/material.dart';
 import 'package:pawon_mobile/core/theme/warna_aplikasi.dart';
 import 'package:pawon_mobile/core/utils/currency_input_formatter.dart';
 import 'package:pawon_mobile/core/widgets/pawon_form_header.dart';
+import 'package:pawon_mobile/features/panen/models/item_panen.dart';
+import 'package:pawon_mobile/features/panen/services/panen_api_service.dart';
 import 'package:pawon_mobile/features/penjualan/models/item_produk_saya.dart';
 import 'package:pawon_mobile/features/penjualan/services/marketplace_penjualan_api_service.dart';
 
 class RecordSaleScreen extends StatefulWidget {
   final ItemProdukSaya? sourceProduct;
+  final HarvestItem? initialHarvest;
 
-  const RecordSaleScreen({super.key, this.sourceProduct});
+  const RecordSaleScreen({super.key, this.sourceProduct, this.initialHarvest});
 
   @override
   State<RecordSaleScreen> createState() => _RecordSaleScreenState();
@@ -31,20 +34,76 @@ class _RecordSaleScreenState extends State<RecordSaleScreen> {
   bool _isLoading = false;
 
   final _apiService = MarketplacePenjualanApiService();
+  final _panenService = PanenApiService();
+
+  List<HarvestItem> _harvestList = [];
+  HarvestItem? _selectedHarvest;
+  bool _isLoadingHarvest = false;
 
   @override
   void initState() {
     super.initState();
     final p = widget.sourceProduct;
-    _namaProdukController = TextEditingController(text: p?.namaProduk ?? '');
-    _volumeController = TextEditingController(text: p != null ? '10' : '100');
+    final h = widget.initialHarvest;
+    _selectedHarvest = h;
+
+    _namaProdukController = TextEditingController(
+      text: p?.namaProduk ?? (h != null ? '${h.cropType.displayName} - ${h.title}' : ''),
+    );
+    _volumeController = TextEditingController(
+      text: p != null
+          ? '10'
+          : (h != null ? (h.weightKg > 0 ? h.weightKg.toStringAsFixed(0) : '100') : '100'),
+    );
     _hargaSatuanController = TextEditingController(
-      text: p != null ? CurrencyInputFormatter.format(p.harga) : '15.000',
+      text: p != null
+          ? CurrencyInputFormatter.format(p.harga)
+          : (h != null && h.pricePerKg > 0 ? CurrencyInputFormatter.format(h.pricePerKg) : '15.000'),
     );
     _namaPembeliController = TextEditingController(text: 'Pelanggan WhatsApp');
     _teleponPembeliController = TextEditingController();
     _nominalDpController = TextEditingController();
     _catatanController = TextEditingController();
+
+    if (widget.sourceProduct == null) {
+      _fetchHarvestList();
+    }
+  }
+
+  Future<void> _fetchHarvestList() async {
+    setState(() => _isLoadingHarvest = true);
+    try {
+      final res = await _panenService.getPanenList();
+      if (mounted) {
+        setState(() {
+          _harvestList = res.data ?? <HarvestItem>[];
+          _isLoadingHarvest = false;
+          if (_selectedHarvest == null && _harvestList.isNotEmpty) {
+            _onSelectHarvest(_harvestList.first);
+          }
+        });
+      }
+    } catch (_) {
+      if (mounted) {
+        setState(() {
+          _harvestList = <HarvestItem>[];
+          _isLoadingHarvest = false;
+        });
+      }
+    }
+  }
+
+  void _onSelectHarvest(HarvestItem h) {
+    setState(() {
+      _selectedHarvest = h;
+      _namaProdukController.text = '${h.cropType.displayName} - ${h.title}';
+      if (h.weightKg > 0) {
+        _volumeController.text = h.weightKg.toStringAsFixed(0);
+      }
+      if (h.pricePerKg > 0) {
+        _hargaSatuanController.text = CurrencyInputFormatter.format(h.pricePerKg);
+      }
+    });
   }
 
   @override
@@ -117,6 +176,7 @@ class _RecordSaleScreenState extends State<RecordSaleScreen> {
       final payload = <String, dynamic>{
         if (widget.sourceProduct != null) 'id_produk': widget.sourceProduct!.idProduk,
         if (widget.sourceProduct?.idKomoditas != null) 'id_komoditas': widget.sourceProduct!.idKomoditas,
+        if (_selectedHarvest != null) 'id_panen': _selectedHarvest!.id,
         'nama_produk': _namaProdukController.text.trim(),
         'nama_pembeli': _namaPembeliController.text.trim(),
         'no_telepon_pembeli': _teleponPembeliController.text.trim().isNotEmpty ? _teleponPembeliController.text.trim() : null,
@@ -278,6 +338,66 @@ class _RecordSaleScreenState extends State<RecordSaleScreen> {
             style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: titleColor),
           ),
           const SizedBox(height: 14),
+
+          // Pilihan Catatan Panen Sumber (Jika tidak dari produk katalog marketplace)
+          if (widget.sourceProduct == null) ...[
+            Text('Sumber Catatan Panen *', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: labelColor)),
+            const SizedBox(height: 6),
+            InkWell(
+              onTap: _showHarvestPicker,
+              borderRadius: BorderRadius.circular(12),
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                decoration: BoxDecoration(
+                  color: isDark ? const Color(0xFF141916) : Colors.white,
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(color: borderColor),
+                ),
+                child: Row(
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.all(7),
+                      decoration: BoxDecoration(
+                        color: WarnaAplikasi.primary.withValues(alpha: 0.12),
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      child: const Icon(Icons.eco_rounded, size: 18, color: WarnaAplikasi.primary),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            _selectedHarvest != null
+                                ? '${_selectedHarvest!.cropType.displayName} - ${_selectedHarvest!.title}'
+                                : (_isLoadingHarvest ? 'Memuat daftar panen...' : 'Pilih dari catatan panen'),
+                            style: TextStyle(
+                              fontSize: 13,
+                              fontWeight: FontWeight.w700,
+                              color: titleColor,
+                            ),
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            _selectedHarvest != null
+                                ? 'Kode: ${_selectedHarvest!.harvestCode} • Berat: ${_selectedHarvest!.weightKg} Kg • ${_selectedHarvest!.date}'
+                                : 'Pilih hasil panen yang akan dijual',
+                            style: TextStyle(
+                              fontSize: 11,
+                              color: isDark ? const Color(0xFFA0B3A6) : WarnaAplikasi.textMedium,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const Icon(Icons.keyboard_arrow_down_rounded, color: WarnaAplikasi.textMedium),
+                  ],
+                ),
+              ),
+            ),
+            const SizedBox(height: 14),
+          ],
 
           // Nama Produk / Snapshot
           Text('Nama Produk / Komoditas *', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: labelColor)),
@@ -609,6 +729,112 @@ class _RecordSaleScreenState extends State<RecordSaleScreen> {
                 style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
               ),
       ),
+    );
+  }
+
+  void _showHarvestPicker() {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final bgColor = isDark ? const Color(0xFF1D2420) : Colors.white;
+    final titleColor = isDark ? const Color(0xFFF1F5F2) : WarnaAplikasi.textDark;
+    final subtitleColor = isDark ? const Color(0xFFA0B3A6) : WarnaAplikasi.textMedium;
+
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: bgColor,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      builder: (ctx) {
+        return SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Center(
+                  child: Container(
+                    width: 40,
+                    height: 4,
+                    decoration: BoxDecoration(
+                      color: isDark ? const Color(0xFF3B4A40) : Colors.grey[300],
+                      borderRadius: BorderRadius.circular(2),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 16),
+                Row(
+                  children: [
+                    Text(
+                      'Pilih Catatan Panen',
+                      style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: titleColor),
+                    ),
+                    const SizedBox(width: 8),
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                      decoration: BoxDecoration(
+                        color: WarnaAplikasi.primary.withValues(alpha: 0.12),
+                        borderRadius: BorderRadius.circular(6),
+                      ),
+                      child: const Text(
+                        'Hasil Tani Riil',
+                        style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: WarnaAplikasi.primary),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 12),
+                if (_harvestList.isEmpty)
+                  Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 24),
+                    child: Center(
+                      child: Text(
+                        'Belum ada catatan panen yang tersedia.',
+                        style: TextStyle(fontSize: 13, color: subtitleColor),
+                        textAlign: TextAlign.center,
+                      ),
+                    ),
+                  )
+                else
+                  Flexible(
+                    child: ListView.builder(
+                      shrinkWrap: true,
+                      itemCount: _harvestList.length,
+                      itemBuilder: (ctx, idx) {
+                        final harvest = _harvestList[idx];
+                        final isSelected = _selectedHarvest?.id == harvest.id;
+                        return ListTile(
+                          contentPadding: EdgeInsets.zero,
+                          leading: Container(
+                            padding: const EdgeInsets.all(8),
+                            decoration: BoxDecoration(
+                              color: isDark ? const Color(0xFF283A2E) : WarnaAplikasi.greenLight,
+                              borderRadius: BorderRadius.circular(10),
+                            ),
+                            child: const Icon(Icons.eco_rounded, color: WarnaAplikasi.primary),
+                          ),
+                          title: Text(
+                            '${harvest.cropType.displayName} - ${harvest.title}',
+                            style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700, color: titleColor),
+                          ),
+                          subtitle: Text(
+                            '${harvest.harvestCode} • ${harvest.weightKg} Kg • ${harvest.date}',
+                            style: TextStyle(fontSize: 11.5, color: subtitleColor),
+                          ),
+                          trailing: isSelected ? const Icon(Icons.check_circle, color: WarnaAplikasi.primary) : null,
+                          onTap: () {
+                            _onSelectHarvest(harvest);
+                            Navigator.pop(ctx);
+                          },
+                        );
+                      },
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        );
+      },
     );
   }
 

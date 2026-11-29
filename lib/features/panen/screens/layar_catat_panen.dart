@@ -69,11 +69,6 @@ class _RecordHarvestScreenState extends State<RecordHarvestScreen> {
   // Metode Pemanenan (0: Mesin Combine Harvester, 1: Manual)
   int _selectedHarvestMethod = 0;
 
-  // Biaya Panen & Harga Per Kg
-  final TextEditingController _costController = TextEditingController();
-  final TextEditingController _workersController = TextEditingController();
-  final TextEditingController _priceController = TextEditingController();
-
   // Catatan Lapangan
   final TextEditingController _notesController = TextEditingController();
 
@@ -104,9 +99,6 @@ class _RecordHarvestScreenState extends State<RecordHarvestScreen> {
     _moistureController.dispose();
     _wholeGrainController.dispose();
     _wasteController.dispose();
-    _costController.dispose();
-    _workersController.dispose();
-    _priceController.dispose();
     _notesController.dispose();
     super.dispose();
   }
@@ -118,7 +110,13 @@ class _RecordHarvestScreenState extends State<RecordHarvestScreen> {
 
     if (response.success && response.data != null && response.data!.isNotEmpty) {
       final allList = response.data!;
-      final list = allList.where((l) => l.status == StatusLahan.aktif || l.status == StatusLahan.persiapan || l.siklusBerjalan != null).toList();
+      // Filter hanya lahan yang berstatus aktif ditanami (status aktif dan memiliki siklus aktif / status aktif)
+      final list = allList.where((l) {
+        final isStatusAktif = l.status == StatusLahan.aktif;
+        final hasSiklusAktif = l.siklusBerjalan != null && l.siklusBerjalan!.isAktif;
+        return isStatusAktif || hasSiklusAktif;
+      }).toList();
+
       ItemLahan? preselected;
       if (list.isNotEmpty) {
         if (widget.initialLahanId != null) {
@@ -317,9 +315,6 @@ class _RecordHarvestScreenState extends State<RecordHarvestScreen> {
 
     final dateIso = '${_harvestDate.year}-${_harvestDate.month.toString().padLeft(2, '0')}-${_harvestDate.day.toString().padLeft(2, '0')}';
 
-    final rawCost = _costController.text.replaceAll('.', '').replaceAll(',', '.').trim();
-    final rawPrice = _priceController.text.replaceAll('.', '').replaceAll(',', '.').trim();
-
     final payload = <String, dynamic>{
       'id_lahan': _selectedItemLahan!.id,
       'id_siklus': _activeSiklus!.idSiklus,
@@ -335,9 +330,9 @@ class _RecordHarvestScreenState extends State<RecordHarvestScreen> {
       'persen_butir_utuh': double.tryParse(_wholeGrainController.text) ?? 95.0,
       'persen_hampa_kotoran': double.tryParse(_wasteController.text) ?? 2.0,
       'metode_panen': harvestMethod,
-      'biaya_panen': double.tryParse(rawCost) ?? 0.0,
-      'keterangan_tenaga_kerja': _workersController.text.trim(),
-      'harga_per_kg': double.tryParse(rawPrice) ?? 0.0,
+      'biaya_panen': 0.0,
+      'keterangan_tenaga_kerja': '',
+      'harga_per_kg': 0.0,
       'catatan': _notesController.text.trim(),
     };
 
@@ -450,8 +445,6 @@ class _RecordHarvestScreenState extends State<RecordHarvestScreen> {
                     _buildJumlahPanenSection(),
                     const SizedBox(height: 18),
                     _buildMetodePemanenanSection(),
-                    const SizedBox(height: 18),
-                    _buildBiayaDanHargaSection(),
                     const SizedBox(height: 18),
                     _buildCatatanSection(),
                     const SizedBox(height: 18),
@@ -1079,103 +1072,6 @@ class _RecordHarvestScreenState extends State<RecordHarvestScreen> {
               ),
             ),
           ],
-        ),
-      ],
-    );
-  }
-
-  Widget _buildBiayaDanHargaSection() {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final cardBg = isDark ? const Color(0xFF1D2420) : Colors.white;
-    final borderColor = isDark ? const Color(0xFF28332C) : WarnaAplikasi.borderField;
-    final titleColor = isDark ? const Color(0xFFF1F5F2) : WarnaAplikasi.textDarkGreen;
-    final hintColor = isDark ? const Color(0xFFA0B3A6) : WarnaAplikasi.grayGreenMuted;
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        _buildFieldLabel('Estimasi Nilai Jual & Biaya Panen'),
-        const SizedBox(height: 8),
-        Container(
-          padding: const EdgeInsets.all(14),
-          decoration: BoxDecoration(
-            color: cardBg,
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: borderColor),
-          ),
-          child: Column(
-            children: [
-              Row(
-                children: [
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text('Harga Per Kg (Rp)', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: hintColor)),
-                        const SizedBox(height: 6),
-                        TextField(
-                          controller: _priceController,
-                          keyboardType: TextInputType.number,
-                          style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: titleColor),
-                          decoration: InputDecoration(
-                            hintText: 'Contoh: 6800',
-                            hintStyle: TextStyle(fontSize: 12, color: hintColor),
-                            isDense: true,
-                            contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-                            border: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: BorderSide(color: borderColor)),
-                            enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: BorderSide(color: borderColor)),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text('Biaya Panen (Rp)', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: hintColor)),
-                        const SizedBox(height: 6),
-                        TextField(
-                          controller: _costController,
-                          keyboardType: TextInputType.number,
-                          style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: titleColor),
-                          decoration: InputDecoration(
-                            hintText: 'Contoh: 250000',
-                            hintStyle: TextStyle(fontSize: 12, color: hintColor),
-                            isDense: true,
-                            contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-                            border: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: BorderSide(color: borderColor)),
-                            enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: BorderSide(color: borderColor)),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 12),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text('Keterangan Tenaga Kerja (Opsional)', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: hintColor)),
-                  const SizedBox(height: 6),
-                  TextField(
-                    controller: _workersController,
-                    style: TextStyle(fontSize: 12, color: titleColor),
-                    decoration: InputDecoration(
-                      hintText: 'Contoh: Tenaga kerja mandiri / borongan 3 orang',
-                      hintStyle: TextStyle(fontSize: 11.5, color: hintColor),
-                      isDense: true,
-                      contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-                      border: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: BorderSide(color: borderColor)),
-                      enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: BorderSide(color: borderColor)),
-                    ),
-                  ),
-                ],
-              ),
-            ],
-          ),
         ),
       ],
     );

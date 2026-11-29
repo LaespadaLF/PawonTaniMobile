@@ -53,37 +53,54 @@ class LahanApiService {
           'foto_lahan': l.fotoLahan,
         }).toList();
         PawonDatabaseService.instance.cacheLahanList(cacheList);
+        return response;
+      }
+
+      // Jika response gagal (timeout / no internet)
+      if (!response.success) {
+        final offlineResponse = await _loadOfflineLahanList();
+        if (offlineResponse != null) {
+          return offlineResponse;
+        }
       }
 
       return response;
     } catch (e) {
-      // Fallback: ambil data dari SQLite lokal saat offline
-      try {
-        final localRows = await PawonDatabaseService.instance.getLocalLahanList();
-        if (localRows.isNotEmpty) {
-          final items = localRows.map((row) {
-            return ItemLahan(
-              id: row['id']?.toString() ?? '',
-              nama: row['nama_lahan']?.toString() ?? 'Lahan',
-              lokasi: row['alamat']?.toString() ?? '',
-              luas: (row['luas_m2'] as num?)?.toDouble() ?? 0.0,
-              komoditas: row['komoditas']?.toString() ?? '',
-              statusPenguasaan: row['status_penguasaan']?.toString() ?? 'Milik Sendiri',
-              status: StatusLahan.aktif,
-              latitude: (row['latitude'] as num?)?.toDouble(),
-              longitude: (row['longitude'] as num?)?.toDouble(),
-              fotoLahan: row['foto_lahan']?.toString(),
-              statusVerifikasi: row['status_verifikasi']?.toString() ?? 'menunggu_verifikasi',
-            );
-          }).toList();
-          return ApiResponse.success(
-            data: items,
-            message: 'Menampilkan data lahan dari penyimpanan offline.',
-          );
-        }
-      } catch (_) {}
+      final offlineResponse = await _loadOfflineLahanList();
+      if (offlineResponse != null) {
+        return offlineResponse;
+      }
       rethrow;
     }
+  }
+
+  /// Membaca data lahan offline dari SQLite
+  Future<ApiResponse<List<ItemLahan>>?> _loadOfflineLahanList() async {
+    try {
+      final localRows = await PawonDatabaseService.instance.getLocalLahanList();
+      if (localRows.isNotEmpty) {
+        final items = localRows.map((row) {
+          return ItemLahan(
+            id: row['id']?.toString() ?? '',
+            nama: row['nama_lahan']?.toString() ?? 'Lahan',
+            lokasi: row['alamat']?.toString() ?? '',
+            luas: (row['luas_m2'] as num?)?.toDouble() ?? 0.0,
+            komoditas: row['komoditas']?.toString() ?? '',
+            statusPenguasaan: row['status_penguasaan']?.toString() ?? 'Milik Sendiri',
+            status: StatusLahan.aktif,
+            latitude: (row['latitude'] as num?)?.toDouble(),
+            longitude: (row['longitude'] as num?)?.toDouble(),
+            fotoLahan: row['foto_lahan']?.toString(),
+            statusVerifikasi: row['status_verifikasi']?.toString() ?? 'menunggu_verifikasi',
+          );
+        }).toList();
+        return ApiResponse.success(
+          data: items,
+          message: 'Menampilkan data lahan dari penyimpanan offline.',
+        );
+      }
+    } catch (_) {}
+    return null;
   }
 
   /// Mengambil detail lahan dari `GET /api/v1/lahan/{id}`.

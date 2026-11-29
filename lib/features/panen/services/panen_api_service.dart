@@ -147,36 +147,21 @@ class PanenApiService {
         PawonDatabaseService.instance.cachePanenList(cacheList);
         return response;
       }
+
+      // Jika response API tidak berhasil (timeout / error jaringan / 500)
+      if (!response.success) {
+        final offlineResponse = await _loadOfflinePanenList(status: status, cropType: cropType);
+        if (offlineResponse != null) {
+          return offlineResponse;
+        }
+      }
+
       return response;
     } catch (e) {
-      // Fallback 1: Baca dari SQLite Local Storage jika ada
-      try {
-        final localRows = await PawonDatabaseService.instance.getLocalPanenList();
-        if (localRows.isNotEmpty) {
-          final offlineItems = localRows.map((row) => HarvestItem(
-            id: row['id']?.toString() ?? '',
-            harvestCode: row['kode_panen']?.toString() ?? 'PN-OFFLINE',
-            title: row['varietas']?.toString() ?? 'Panen',
-            subtitle: 'Tersimpan di SQLite Lokal',
-            cropType: CropType.fromString(row['komoditas_nama']?.toString()),
-            status: HarvestStatus.fromString(row['status']?.toString()),
-            location: 'Penyimpanan Offline',
-            blockArea: '',
-            date: row['tanggal_panen']?.toString() ?? '',
-            season: 'Musim Berjalan',
-            weightKg: (row['jumlah_berat'] as num?)?.toDouble() ?? 0.0,
-            qualityGrade: 'A',
-            moistureOrNotes: 'Offline Cache',
-            fieldNotes: row['catatan']?.toString() ?? '',
-          )).toList();
-
-          return ApiResponse<List<HarvestItem>>(
-            success: true,
-            message: 'Menampilkan data offline dari SQLite lokal',
-            data: offlineItems,
-          );
-        }
-      } catch (_) {}
+      final offlineResponse = await _loadOfflinePanenList(status: status, cropType: cropType);
+      if (offlineResponse != null) {
+        return offlineResponse;
+      }
 
       // Fallback 2: Data lokal in-memory yang aman (menghindari crash 404)
       List<HarvestItem> filtered = List.from(_inMemoryItems);
@@ -196,6 +181,51 @@ class PanenApiService {
         message: 'Data panen berhasil dimuat.',
       );
     }
+  }
+
+  /// Membaca data offline dari SQLite lokal jika server offline / timeout
+  Future<ApiResponse<List<HarvestItem>>?> _loadOfflinePanenList({String? status, String? cropType}) async {
+    try {
+      final localRows = await PawonDatabaseService.instance.getLocalPanenList();
+      if (localRows.isNotEmpty) {
+        final offlineItems = localRows.map((row) => HarvestItem(
+          id: row['id']?.toString() ?? '',
+          harvestCode: row['kode_panen']?.toString() ?? 'PN-OFFLINE',
+          title: row['varietas']?.toString() ?? 'Panen',
+          subtitle: 'Tersimpan di SQLite Lokal',
+          cropType: CropType.fromString(row['komoditas_nama']?.toString()),
+          status: HarvestStatus.fromString(row['status']?.toString()),
+          location: 'Penyimpanan Offline',
+          blockArea: '',
+          date: row['tanggal_panen']?.toString() ?? '',
+          season: 'Musim Berjalan',
+          weightKg: (row['jumlah_berat'] as num?)?.toDouble() ?? 0.0,
+          qualityGrade: 'A',
+          moistureOrNotes: 'Offline Cache',
+          fieldNotes: row['catatan']?.toString() ?? '',
+        )).toList();
+
+        List<HarvestItem> filtered = offlineItems;
+        if (status != null && status.isNotEmpty && status != 'Semua') {
+          filtered = filtered
+              .where((i) => i.status.displayName.toLowerCase() == status.toLowerCase() ||
+                            i.status.name.toLowerCase() == status.toLowerCase())
+              .toList();
+        }
+        if (cropType != null && cropType.isNotEmpty && cropType != 'Semua') {
+          filtered = filtered
+              .where((i) => i.cropType.displayName.toLowerCase() == cropType.toLowerCase())
+              .toList();
+        }
+
+        return ApiResponse<List<HarvestItem>>(
+          success: true,
+          message: 'Menampilkan data offline dari SQLite lokal',
+          data: filtered,
+        );
+      }
+    } catch (_) {}
+    return null;
   }
 
   /// Mengambil detail satu hasil panen berdasarkan ID.

@@ -107,7 +107,13 @@ class _RecordActivityScreenState extends State<RecordActivityScreen> {
 
     if (response.success && response.data != null && response.data!.isNotEmpty) {
       final allList = response.data!;
-      final list = allList.where((l) => l.status == StatusLahan.aktif || l.status == StatusLahan.persiapan || l.siklusBerjalan != null).toList();
+      // Filter hanya lahan yang berstatus aktif ditanami (status aktif dan memiliki siklus aktif / status aktif)
+      final list = allList.where((l) {
+        final isStatusAktif = l.status == StatusLahan.aktif;
+        final hasSiklusAktif = l.siklusBerjalan != null && l.siklusBerjalan!.isAktif;
+        return isStatusAktif || hasSiklusAktif;
+      }).toList();
+
       ItemLahan? preselected;
       if (list.isNotEmpty) {
         if (widget.initialLahanId != null) {
@@ -1148,42 +1154,70 @@ class _RecordActivityScreenState extends State<RecordActivityScreen> {
                   ),
                 ),
                 const SizedBox(height: 16),
-                Text(
-                  'Pilih Petak Lahan',
-                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: titleColor),
+                Row(
+                  children: [
+                    Text(
+                      'Pilih Petak Lahan',
+                      style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: titleColor),
+                    ),
+                    const SizedBox(width: 8),
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                      decoration: BoxDecoration(
+                        color: WarnaAplikasi.primary.withValues(alpha: 0.12),
+                        borderRadius: BorderRadius.circular(6),
+                      ),
+                      child: const Text(
+                        'Aktif Ditanami',
+                        style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: WarnaAplikasi.primary),
+                      ),
+                    ),
+                  ],
                 ),
                 const SizedBox(height: 12),
-                Flexible(
-                  child: ListView.builder(
-                    shrinkWrap: true,
-                    itemCount: _lahanList.length,
-                    itemBuilder: (ctx, idx) {
-                      final lahan = _lahanList[idx];
-                      final isCurrent = _selectedItemLahan?.id == lahan.id;
-                      return ListTile(
-                        contentPadding: EdgeInsets.zero,
-                        leading: Container(
-                          padding: const EdgeInsets.all(8),
-                          decoration: BoxDecoration(
-                            color: isDark ? const Color(0xFF283A2E) : WarnaAplikasi.greenLight,
-                            borderRadius: BorderRadius.circular(10),
+                if (_lahanList.isEmpty)
+                  Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 24),
+                    child: Center(
+                      child: Text(
+                        'Tidak ada petak lahan yang sedang aktif ditanami.',
+                        style: TextStyle(fontSize: 13, color: subtitleColor),
+                        textAlign: TextAlign.center,
+                      ),
+                    ),
+                  )
+                else
+                  Flexible(
+                    child: ListView.builder(
+                      shrinkWrap: true,
+                      itemCount: _lahanList.length,
+                      itemBuilder: (ctx, idx) {
+                        final lahan = _lahanList[idx];
+                        final isCurrent = _selectedItemLahan?.id == lahan.id;
+                        return ListTile(
+                          contentPadding: EdgeInsets.zero,
+                          leading: Container(
+                            padding: const EdgeInsets.all(8),
+                            decoration: BoxDecoration(
+                              color: isDark ? const Color(0xFF283A2E) : WarnaAplikasi.greenLight,
+                              borderRadius: BorderRadius.circular(10),
+                            ),
+                            child: const Icon(Icons.holiday_village_outlined, color: WarnaAplikasi.primary),
                           ),
-                          child: const Icon(Icons.holiday_village_outlined, color: WarnaAplikasi.primary),
-                        ),
-                        title: Text(lahan.nama, style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700, color: titleColor)),
-                        subtitle: Text('${lahan.luas.toStringAsFixed(2)} Ha • ${lahan.komoditas.isNotEmpty ? lahan.komoditas : 'Pertanian'}', style: TextStyle(fontSize: 11.5, color: subtitleColor)),
-                        trailing: isCurrent ? const Icon(Icons.check_circle, color: WarnaAplikasi.primary) : null,
-                        onTap: () {
-                          setState(() {
-                            _selectedItemLahan = lahan;
-                          });
-                          Navigator.pop(context);
-                          _fetchSiklusForSelectedLahan(lahan.id);
-                        },
-                      );
-                    },
+                          title: Text(lahan.nama, style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700, color: titleColor)),
+                          subtitle: Text('${lahan.luas.toStringAsFixed(2)} Ha • ${lahan.komoditas.isNotEmpty ? lahan.komoditas : 'Pertanian'}', style: TextStyle(fontSize: 11.5, color: subtitleColor)),
+                          trailing: isCurrent ? const Icon(Icons.check_circle, color: WarnaAplikasi.primary) : null,
+                          onTap: () {
+                            setState(() {
+                              _selectedItemLahan = lahan;
+                            });
+                            Navigator.pop(context);
+                            _fetchSiklusForSelectedLahan(lahan.id);
+                          },
+                        );
+                      },
+                    ),
                   ),
-                ),
               ],
             ),
           ),

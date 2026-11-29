@@ -50,9 +50,7 @@ class _EditHarvestScreenState extends State<EditHarvestScreen> {
   final TextEditingController _wasteController = TextEditingController();
 
   int _selectedHarvestMethod = 0;
-  late TextEditingController _costController;
-  late TextEditingController _workersController;
-  late TextEditingController _priceController;
+  // Controller biaya/harga dihapus
   late TextEditingController _notesController;
 
   final List<Uint8List> _selectedPhotoBytesList = [];
@@ -74,9 +72,6 @@ class _EditHarvestScreenState extends State<EditHarvestScreen> {
     _harvestTime = widget.item.harvestTime;
 
     _weightController = TextEditingController(text: widget.item.weightKg.toInt().toString());
-    _costController = TextEditingController(text: widget.item.harvestCost.toInt().toString());
-    _workersController = TextEditingController(text: widget.item.costWorkers);
-    _priceController = TextEditingController(text: widget.item.pricePerKg.toInt().toString());
     _notesController = TextEditingController(text: widget.item.fieldNotes);
 
     _moistureController.text = widget.item.moisturePercent.toString();
@@ -97,9 +92,6 @@ class _EditHarvestScreenState extends State<EditHarvestScreen> {
   void dispose() {
     _varietasController.dispose();
     _weightController.dispose();
-    _costController.dispose();
-    _workersController.dispose();
-    _priceController.dispose();
     _notesController.dispose();
     _moistureController.dispose();
     _wholeGrainController.dispose();
@@ -218,9 +210,6 @@ class _EditHarvestScreenState extends State<EditHarvestScreen> {
         : 'Manual / Sabit & Thresher';
 
     final dateIso = '${_harvestDate.year}-${_harvestDate.month.toString().padLeft(2, '0')}-${_harvestDate.day.toString().padLeft(2, '0')}';
-    final rawCost = _costController.text.replaceAll('.', '').replaceAll(',', '.').trim();
-    final rawPrice = _priceController.text.replaceAll('.', '').replaceAll(',', '.').trim();
-
     final payload = <String, dynamic>{
       if (_selectedItemLahan != null) 'id_lahan': _selectedItemLahan!.id,
       'komoditas_nama': _cropType.displayName,
@@ -235,9 +224,9 @@ class _EditHarvestScreenState extends State<EditHarvestScreen> {
       'persen_butir_utuh': double.tryParse(_wholeGrainController.text) ?? widget.item.wholeGrainPercent,
       'persen_hampa_kotoran': double.tryParse(_wasteController.text) ?? widget.item.wastePercent,
       'metode_panen': harvestMethod,
-      'biaya_panen': double.tryParse(rawCost) ?? widget.item.harvestCost,
-      'keterangan_tenaga_kerja': _workersController.text.trim(),
-      'harga_per_kg': double.tryParse(rawPrice) ?? widget.item.pricePerKg,
+      'biaya_panen': 0.0,
+      'keterangan_tenaga_kerja': '',
+      'harga_per_kg': 0.0,
       'catatan': _notesController.text.trim(),
       // Foto lama yang masih dipertahankan; backend menghapus berkas yang
       // tidak lagi ada di daftar ini lalu menggabungkannya dengan foto baru.
@@ -336,8 +325,6 @@ class _EditHarvestScreenState extends State<EditHarvestScreen> {
                     _buildJumlahPanenCard(),
                     const SizedBox(height: 16),
                     _buildMetodePemanenanCard(),
-                    const SizedBox(height: 16),
-                    _buildBiayaPetikCard(),
                     const SizedBox(height: 16),
                     _buildCatatanMandorCard(),
                     const SizedBox(height: 16),
@@ -780,43 +767,6 @@ class _EditHarvestScreenState extends State<EditHarvestScreen> {
                       style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: _selectedHarvestMethod == 1 ? Colors.white : WarnaAplikasi.textDarkGreen),
                     ),
                   ),
-                ),
-              ),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildBiayaPetikCard() {
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: WarnaAplikasi.borderField),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const Text('Harga Jual & Biaya Panen', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: WarnaAplikasi.textDarkGreen)),
-          const SizedBox(height: 10),
-          Row(
-            children: [
-              Expanded(
-                child: TextField(
-                  controller: _priceController,
-                  keyboardType: TextInputType.number,
-                  decoration: const InputDecoration(labelText: 'Harga / Kg (Rp)', border: OutlineInputBorder()),
-                ),
-              ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: TextField(
-                  controller: _costController,
-                  keyboardType: TextInputType.number,
-                  decoration: const InputDecoration(labelText: 'Biaya Panen (Rp)', border: OutlineInputBorder()),
                 ),
               ),
             ],

@@ -6,13 +6,16 @@ import 'package:pawon_mobile/core/utils/currency_input_formatter.dart';
 import 'package:pawon_mobile/core/widgets/pawon_form_header.dart';
 import 'package:pawon_mobile/features/lahan/models/item_komoditas.dart';
 import 'package:pawon_mobile/features/lahan/services/lahan_api_service.dart';
+import 'package:pawon_mobile/features/panen/models/item_panen.dart';
+import 'package:pawon_mobile/features/panen/services/panen_api_service.dart';
 import 'package:pawon_mobile/features/penjualan/models/item_produk_saya.dart';
 import 'package:pawon_mobile/features/penjualan/services/marketplace_penjualan_api_service.dart';
 
 class LayarFormProduk extends StatefulWidget {
   final ItemProdukSaya? produkToEdit;
+  final HarvestItem? initialHarvest;
 
-  const LayarFormProduk({super.key, this.produkToEdit});
+  const LayarFormProduk({super.key, this.produkToEdit, this.initialHarvest});
 
   @override
   State<LayarFormProduk> createState() => _LayarFormProdukState();
@@ -43,6 +46,14 @@ class _LayarFormProdukState extends State<LayarFormProduk> {
 
   final _apiService = MarketplacePenjualanApiService();
   final _lahanApiService = LahanApiService();
+  final _panenService = PanenApiService();
+
+  List<HarvestItem> _harvestList = [];
+  HarvestItem? _selectedHarvest;
+  bool _isLoadingHarvest = false;
+
+  List<Map<String, dynamic>> _hargaPasarList = [];
+  double? _marketPriceRecommendation;
 
   final List<String> _satuanOptions = ['kg', 'ikat', 'karung', 'ton', 'kuintal', 'butir', 'buah'];
 
@@ -50,8 +61,18 @@ class _LayarFormProdukState extends State<LayarFormProduk> {
   void initState() {
     super.initState();
     final p = widget.produkToEdit;
-    _namaController = TextEditingController(text: p?.namaProduk ?? '');
-    _deskripsiController = TextEditingController(text: p?.deskripsi ?? '');
+    final h = widget.initialHarvest;
+    _selectedHarvest = h;
+
+    _namaController = TextEditingController(
+      text: p?.namaProduk ?? (h != null ? '${h.cropType.displayName} - ${h.title}' : ''),
+    );
+    _deskripsiController = TextEditingController(
+      text: p?.deskripsi ??
+          (h != null
+              ? 'Hasil panen segar berkualitas Grade ${h.qualityGrade}. Lokasi lahan: ${h.location}. Tercatat resmi pada ${h.date}.'
+              : ''),
+    );
     _hargaController = TextEditingController(
       text: p != null && p.harga > 0 ? CurrencyInputFormatter.format(p.harga) : '',
     );
@@ -62,7 +83,9 @@ class _LayarFormProdukState extends State<LayarFormProduk> {
       text: p != null && p.hargaMax != null ? CurrencyInputFormatter.format(p.hargaMax!) : '',
     );
     _stokController = TextEditingController(
-      text: p != null ? p.stokFisik.toInt().toString() : '',
+      text: p != null
+          ? p.stokFisik.toInt().toString()
+          : (h != null && h.weightKg > 0 ? h.weightKg.toStringAsFixed(0) : ''),
     );
 
     if (p != null) {
@@ -73,6 +96,124 @@ class _LayarFormProdukState extends State<LayarFormProduk> {
     }
 
     _loadKomoditas();
+    _loadHargaPasar();
+    if (widget.produkToEdit == null) {
+      _loadHarvestList();
+    }
+  }
+
+  Future<void> _loadHargaPasar() async {
+    final res = await _apiService.getHargaPasarList();
+    if (!mounted) return;
+    setState(() {
+      if (res.success && res.data != null) {
+        _hargaPasarList = res.data!;
+        _updateMarketPriceRecommendation();
+      }
+    });
+  }
+
+  void _updateMarketPriceRecommendation() {
+    if (_selectedKomoditasId == null || _hargaPasarList.isEmpty) {
+      setState(() => _marketPriceRecommendation = null);
+      return;
+    }
+
+    // Cari nama komoditas terpilih
+    String? komoditasName;
+    for (var k in _komoditasList) {
+      if (k.idKomoditas == _selectedKomoditasId) {
+        komoditasName = k.namaKomoditas.toLowerCase();
+        break;
+      }
+    }
+
+    if (komoditasName == null && _selectedHarvest != null) {
+      komoditasName = _selectedHarvest!.cropType.displayName.toLowerCase();
+    }
+
+    if (komoditasName == null) {
+      setState(() => _marketPriceRecommendation = null);
+      return;
+    }
+
+    // Cocokkan dengan data harga pasar
+    double? foundPrice;
+    for (var hp in _hargaPasarList) {
+      final nama = (hp['nama_komoditas'] ?? hp['komoditas'] ?? '').toString().toLowerCase();
+      if (nama.contains(komoditasName) || komoditasName.contains(nama)) {
+        final avg = double.tryParse((hp['harga_rata_rata'] ?? hp['harga'] ?? '0').toString()) ?? 0.0;
+        if (avg > 0) {
+          foundPrice = avg;
+          break;
+        }
+      }
+    }
+
+    // Fallback jika tidak ketemu persis, ambil harga rata-rata pertama atau default
+    if (foundPrice == null && _hargaPasarList.isNotEmpty) {
+      final firstAvg = double.tryParse((_hargaPasarList.first['harga_rata_rata'] ?? _hargaPasarList.first['harga'] ?? '0').toString()) ?? 0.0;
+      if (firstAvg > 0) foundPrice = firstAvg;
+    }
+
+    setState(() {
+      _marketPriceRecommendation = foundPrice;
+      // Jika harga controller masih kosong dan ada rekomendasi, masukkan otomatis
+      if (_hargaController.text.isEmpty && foundPrice != null && foundPrice > 0) {
+        _hargaController.text = CurrencyInputFormatter.format(foundPrice);
+      }
+    });
+  }
+
+  Future<void> _loadHarvestList() async {
+    setState(() => _isLoadingHarvest = true);
+    try {
+      final res = await _panenService.getPanenList();
+      if (mounted) {
+        setState(() {
+          _harvestList = res.data ?? <HarvestItem>[];
+          _isLoadingHarvest = false;
+          if (_selectedHarvest == null && _harvestList.isNotEmpty) {
+            _onSelectHarvest(_harvestList.first);
+          }
+        });
+      }
+    } catch (_) {
+      if (mounted) {
+        setState(() {
+          _harvestList = <HarvestItem>[];
+          _isLoadingHarvest = false;
+        });
+      }
+    }
+  }
+
+  void _onSelectHarvest(HarvestItem h) {
+    setState(() {
+      _selectedHarvest = h;
+      _namaController.text = '${h.cropType.displayName} - ${h.title}';
+      if (_deskripsiController.text.trim().isEmpty || _deskripsiController.text.contains('Hasil panen segar')) {
+        _deskripsiController.text =
+            'Hasil panen segar berkualitas Grade ${h.qualityGrade}. Lokasi lahan: ${h.location}. Tercatat resmi pada ${h.date}.';
+      }
+      if (h.weightKg > 0) {
+        _stokController.text = h.weightKg.toStringAsFixed(0);
+      }
+      if (h.pricePerKg > 0 && _hargaController.text.isEmpty) {
+        _hargaController.text = CurrencyInputFormatter.format(h.pricePerKg);
+      }
+      // Cocokkan id_komoditas jika ada di daftar komoditas
+      final matchedKomoditas = _komoditasList.cast<ItemKomoditas?>().firstWhere(
+        (k) => k != null && (
+          k.namaKomoditas.toLowerCase().contains(h.cropType.displayName.toLowerCase()) ||
+          h.cropType.displayName.toLowerCase().contains(k.namaKomoditas.toLowerCase())
+        ),
+        orElse: () => null,
+      );
+      if (matchedKomoditas != null) {
+        _selectedKomoditasId = matchedKomoditas.idKomoditas;
+      }
+    });
   }
 
   @override
@@ -522,7 +663,10 @@ class _LayarFormProdukState extends State<LayarFormProduk> {
                                         ? const Icon(Icons.check_circle_rounded, color: WarnaAplikasi.primary, size: 20)
                                         : null,
                                     onTap: () {
-                                      setState(() => _selectedKomoditasId = k.idKomoditas);
+                                      setState(() {
+                                        _selectedKomoditasId = k.idKomoditas;
+                                        _updateMarketPriceRecommendation();
+                                      });
                                       Navigator.pop(ctx);
                                     },
                                   );
@@ -563,6 +707,66 @@ class _LayarFormProdukState extends State<LayarFormProduk> {
                 style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: titleColor),
               ),
               const SizedBox(height: 14),
+
+              // Pilihan Sumber Catatan Panen (Jika membuat produk baru)
+              if (widget.produkToEdit == null) ...[
+                Text('Sumber Catatan Panen', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: titleColor)),
+                const SizedBox(height: 6),
+                InkWell(
+                  onTap: _showHarvestPickerModal,
+                  borderRadius: BorderRadius.circular(12),
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                    decoration: BoxDecoration(
+                      color: isDark ? const Color(0xFF141916) : Colors.white,
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(color: borderColor),
+                    ),
+                    child: Row(
+                      children: [
+                        Container(
+                          padding: const EdgeInsets.all(7),
+                          decoration: BoxDecoration(
+                            color: WarnaAplikasi.primary.withValues(alpha: 0.12),
+                            borderRadius: BorderRadius.circular(8),
+                          ),
+                          child: const Icon(Icons.eco_rounded, size: 18, color: WarnaAplikasi.primary),
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                _selectedHarvest != null
+                                    ? '${_selectedHarvest!.cropType.displayName} - ${_selectedHarvest!.title}'
+                                    : (_isLoadingHarvest ? 'Memuat daftar panen...' : 'Pilih dari catatan panen'),
+                                style: TextStyle(
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.w700,
+                                  color: titleColor,
+                                ),
+                              ),
+                              const SizedBox(height: 2),
+                              Text(
+                                _selectedHarvest != null
+                                    ? 'Kode: ${_selectedHarvest!.harvestCode} • Berat: ${_selectedHarvest!.weightKg} Kg • ${_selectedHarvest!.date}'
+                                    : 'Pilih hasil panen untuk mengisi otomatis',
+                                style: TextStyle(
+                                  fontSize: 11,
+                                  color: isDark ? const Color(0xFFA0B3A6) : WarnaAplikasi.textGray,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        const Icon(Icons.keyboard_arrow_down_rounded, color: WarnaAplikasi.textMedium),
+                      ],
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 14),
+              ],
 
               // Nama Produk
               Text('Nama Produk *', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: titleColor)),
@@ -653,6 +857,110 @@ class _LayarFormProdukState extends State<LayarFormProduk> {
                 style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: titleColor),
               ),
               const SizedBox(height: 12),
+
+              // Rekomendasi Harga Pasar Komoditas
+              if (_marketPriceRecommendation != null && _marketPriceRecommendation! > 0) ...[
+                Container(
+                  padding: const EdgeInsets.all(12),
+                  margin: const EdgeInsets.only(bottom: 16),
+                  decoration: BoxDecoration(
+                    color: isDark ? const Color(0xFF1B2820) : WarnaAplikasi.greenLight,
+                    borderRadius: BorderRadius.circular(14),
+                    border: Border.all(
+                      color: isDark ? const Color(0xFF28332C) : WarnaAplikasi.border,
+                    ),
+                  ),
+                  child: Row(
+                    children: [
+                      Container(
+                        width: 38,
+                        height: 38,
+                        decoration: BoxDecoration(
+                          color: isDark ? const Color(0xFF283A2E) : Colors.white,
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                        child: const Center(
+                          child: Icon(
+                            Icons.trending_up_rounded,
+                            color: WarnaAplikasi.primary,
+                            size: 20,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            const Text(
+                              'Rekomendasi Harga Pasar Daerah',
+                              style: TextStyle(
+                                fontSize: 11.5,
+                                fontWeight: FontWeight.w600,
+                                color: WarnaAplikasi.primary,
+                              ),
+                            ),
+                            const SizedBox(height: 2),
+                            Text(
+                              'Rp ${CurrencyInputFormatter.format(_marketPriceRecommendation!)} / kg',
+                              style: TextStyle(
+                                fontSize: 14,
+                                fontWeight: FontWeight.w800,
+                                color: isDark ? Colors.white : WarnaAplikasi.primaryDark,
+                              ),
+                            ),
+                            const SizedBox(height: 2),
+                            const Text(
+                              'Berdasarkan referensi rata-rata harga pasar komoditas terkini',
+                              style: TextStyle(
+                                fontSize: 11,
+                                color: Color(0xFFA0B3A6),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      InkWell(
+                        onTap: () {
+                          setState(() {
+                            final acuan = _marketPriceRecommendation!;
+                            if (_jenisHarga == 'tetap') {
+                              _hargaController.text = CurrencyInputFormatter.format(acuan);
+                            } else {
+                              _hargaMinController.text = CurrencyInputFormatter.format(acuan);
+                              _hargaMaxController.text = CurrencyInputFormatter.format(acuan * 1.15);
+                            }
+                          });
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(
+                              content: Text('Harga pasar berhasil diterapkan!'),
+                              backgroundColor: WarnaAplikasi.primary,
+                              duration: Duration(seconds: 2),
+                            ),
+                          );
+                        },
+                        borderRadius: BorderRadius.circular(10),
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                          decoration: BoxDecoration(
+                            color: WarnaAplikasi.primary,
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                          child: const Text(
+                            'Gunakan',
+                            style: TextStyle(
+                              fontSize: 11.5,
+                              fontWeight: FontWeight.w700,
+                              color: Colors.white,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
 
               // Toggle Jenis Harga
               Row(
@@ -920,6 +1228,112 @@ class _LayarFormProdukState extends State<LayarFormProduk> {
                 style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
               ),
       ),
+    );
+  }
+
+  void _showHarvestPickerModal() {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final bgColor = isDark ? const Color(0xFF1D2420) : Colors.white;
+    final titleColor = isDark ? const Color(0xFFF1F5F2) : WarnaAplikasi.textDark;
+    final subtitleColor = isDark ? const Color(0xFFA0B3A6) : WarnaAplikasi.textMedium;
+
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: bgColor,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      builder: (ctx) {
+        return SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Center(
+                  child: Container(
+                    width: 40,
+                    height: 4,
+                    decoration: BoxDecoration(
+                      color: isDark ? const Color(0xFF3B4A40) : Colors.grey[300],
+                      borderRadius: BorderRadius.circular(2),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 16),
+                Row(
+                  children: [
+                    Text(
+                      'Pilih Catatan Panen',
+                      style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: titleColor),
+                    ),
+                    const SizedBox(width: 8),
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                      decoration: BoxDecoration(
+                        color: WarnaAplikasi.primary.withValues(alpha: 0.12),
+                        borderRadius: BorderRadius.circular(6),
+                      ),
+                      child: const Text(
+                        'Panen Terverifikasi',
+                        style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: WarnaAplikasi.primary),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 12),
+                if (_harvestList.isEmpty)
+                  Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 24),
+                    child: Center(
+                      child: Text(
+                        'Belum ada catatan panen yang tersedia.',
+                        style: TextStyle(fontSize: 13, color: subtitleColor),
+                        textAlign: TextAlign.center,
+                      ),
+                    ),
+                  )
+                else
+                  Flexible(
+                    child: ListView.builder(
+                      shrinkWrap: true,
+                      itemCount: _harvestList.length,
+                      itemBuilder: (ctx, idx) {
+                        final harvest = _harvestList[idx];
+                        final isSelected = _selectedHarvest?.id == harvest.id;
+                        return ListTile(
+                          contentPadding: EdgeInsets.zero,
+                          leading: Container(
+                            padding: const EdgeInsets.all(8),
+                            decoration: BoxDecoration(
+                              color: isDark ? const Color(0xFF28332E) : WarnaAplikasi.greenLight,
+                              borderRadius: BorderRadius.circular(10),
+                            ),
+                            child: const Icon(Icons.eco_rounded, color: WarnaAplikasi.primary),
+                          ),
+                          title: Text(
+                            '${harvest.cropType.displayName} - ${harvest.title}',
+                            style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700, color: titleColor),
+                          ),
+                          subtitle: Text(
+                            '${harvest.harvestCode} • ${harvest.weightKg} Kg • ${harvest.date}',
+                            style: TextStyle(fontSize: 11.5, color: subtitleColor),
+                          ),
+                          trailing: isSelected ? const Icon(Icons.check_circle, color: WarnaAplikasi.primary) : null,
+                          onTap: () {
+                            _onSelectHarvest(harvest);
+                            Navigator.pop(ctx);
+                          },
+                        );
+                      },
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        );
+      },
     );
   }
 

@@ -69,12 +69,66 @@ class _HomeScreenState extends State<HomeScreen> {
     final panenRes = results[1] as ApiResponse<List<HarvestItem>>;
     final count = results[2] as int;
 
+    BerandaRingkasanModel? resolvedData;
+    if (res.success && res.data != null) {
+      resolvedData = res.data;
+    } else {
+      // Fallback SQLite lokal jika API ringkasan gagal / timeout / offline
+      try {
+        final localLahans = await PawonDatabaseService.instance.getLocalLahanList();
+        final localAktivitas = await PawonDatabaseService.instance.getLocalAktivitasList();
+        
+        final totalLahan = localLahans.length;
+        final lahanAktif = localLahans.where((l) => (l['status_operasional'] ?? '').toString().toLowerCase() == 'aktif').length;
+        final lahanIstirahat = localLahans.where((l) => (l['status_operasional'] ?? '').toString().toLowerCase() == 'istirahat').length;
+        final lahanPersiapan = localLahans.where((l) => (l['status_operasional'] ?? '').toString().toLowerCase() == 'persiapan').length;
+        
+        double totalLuas = 0.0;
+        for (var l in localLahans) {
+          totalLuas += (l['luas'] as num?)?.toDouble() ?? 0.0;
+        }
+
+        final userAuth = AuthRepository.instance.currentUser;
+        resolvedData = BerandaRingkasanModel(
+          user: BerandaUserModel(
+            nama: userAuth?.nama ?? 'Petani PawonTani',
+            role: userAuth?.role ?? 'Anggota',
+            kelompok: 'Kelompok Tani',
+            fotoProfil: userAuth?.fotoProfil,
+          ),
+          statistik: BerandaStatistikModel(
+            totalLahan: totalLahan,
+            lahanAktif: lahanAktif,
+            lahanIstirahat: lahanIstirahat,
+            lahanPersiapan: lahanPersiapan,
+            totalLuasHa: totalLuas,
+            totalKomoditas: localLahans.map((l) => l['id_komoditas']).where((e) => e != null).toSet().length,
+            komoditasList: [],
+            totalAktivitas: localAktivitas.length,
+          ),
+          cuaca: BerandaCuacaModel(
+            suhu: 28,
+            kelembapan: 78,
+            kecepatanAngin: 4.2,
+            kodeCuaca: 2,
+            kondisi: 'Cerah Berawan',
+            lokasi: 'Jawa Timur',
+            suhuMaks: 31,
+            suhuMin: 24,
+            peluangHujan: 20,
+            forecastDaily: [],
+          ),
+          artikels: [],
+        );
+      } catch (_) {}
+    }
+
     if (!mounted) return;
 
     setState(() {
       _pendingSyncCount = count;
-      if (res.success && res.data != null) {
-        _data = res.data;
+      if (resolvedData != null) {
+        _data = resolvedData;
       }
 
       if (panenRes.success && panenRes.data != null && panenRes.data!.isNotEmpty) {
