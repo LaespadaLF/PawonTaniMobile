@@ -4,6 +4,7 @@ class ItemProdukSaya {
   final String idProduk;
   final String idPengguna;
   final String? idKomoditas;
+  final String? idPanen;
   final String? namaKomoditas;
   final String namaProduk;
   final String? fotoProduk;
@@ -25,6 +26,7 @@ class ItemProdukSaya {
     required this.idProduk,
     required this.idPengguna,
     this.idKomoditas,
+    this.idPanen,
     this.namaKomoditas,
     required this.namaProduk,
     this.fotoProduk,
@@ -53,6 +55,7 @@ class ItemProdukSaya {
       idProduk: json['id_produk']?.toString() ?? '',
       idPengguna: json['id_pengguna']?.toString() ?? '',
       idKomoditas: json['id_komoditas']?.toString(),
+      idPanen: json['id_panen']?.toString(),
       namaKomoditas: json['nama_komoditas']?.toString(),
       namaProduk: json['nama_produk']?.toString() ?? '',
       fotoProduk: json['foto_produk']?.toString(),
@@ -77,6 +80,7 @@ class ItemProdukSaya {
       'id_produk': idProduk,
       'id_pengguna': idPengguna,
       'id_komoditas': idKomoditas,
+      'id_panen': idPanen,
       'nama_komoditas': namaKomoditas,
       'nama_produk': namaProduk,
       'foto_produk': fotoProduk,

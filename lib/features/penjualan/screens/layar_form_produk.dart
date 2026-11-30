@@ -27,11 +27,8 @@ class _LayarFormProdukState extends State<LayarFormProduk> {
   late TextEditingController _namaController;
   late TextEditingController _deskripsiController;
   late TextEditingController _hargaController;
-  late TextEditingController _hargaMinController;
-  late TextEditingController _hargaMaxController;
   late TextEditingController _stokController;
 
-  String _jenisHarga = 'tetap'; // 'tetap' | 'rentang'
   String _satuan = 'kg';
   String _status = 'aktif';
   String? _selectedKomoditasId;
@@ -76,12 +73,6 @@ class _LayarFormProdukState extends State<LayarFormProduk> {
     _hargaController = TextEditingController(
       text: p != null && p.harga > 0 ? CurrencyInputFormatter.format(p.harga) : '',
     );
-    _hargaMinController = TextEditingController(
-      text: p != null && p.hargaMin != null ? CurrencyInputFormatter.format(p.hargaMin!) : '',
-    );
-    _hargaMaxController = TextEditingController(
-      text: p != null && p.hargaMax != null ? CurrencyInputFormatter.format(p.hargaMax!) : '',
-    );
     _stokController = TextEditingController(
       text: p != null
           ? p.stokFisik.toInt().toString()
@@ -89,7 +80,6 @@ class _LayarFormProdukState extends State<LayarFormProduk> {
     );
 
     if (p != null) {
-      _jenisHarga = p.jenisHarga;
       _satuan = p.satuan.toLowerCase();
       _status = p.status;
       _selectedKomoditasId = p.idKomoditas;
@@ -168,11 +158,35 @@ class _LayarFormProdukState extends State<LayarFormProduk> {
   Future<void> _loadHarvestList() async {
     setState(() => _isLoadingHarvest = true);
     try {
-      final res = await _panenService.getPanenList();
+      final results = await Future.wait([
+        _panenService.getPanenList(),
+        _apiService.getProdukSayaList(),
+      ]);
+      final panenRes = results[0] as dynamic;
+      final produkRes = results[1] as dynamic;
+
+      final usedPanenIds = <String>{};
+      if (produkRes.success == true && produkRes.data != null) {
+        for (final prod in (produkRes.data as List<ItemProdukSaya>)) {
+          if (prod.idPanen != null && prod.idPanen!.isNotEmpty) {
+            usedPanenIds.add(prod.idPanen!);
+          }
+        }
+      }
+
+      final allPanen = (panenRes.data as List<HarvestItem>?) ?? <HarvestItem>[];
+      final verifiedUnused = allPanen
+          .where((h) => h.status == HarvestStatus.disetujui && !usedPanenIds.contains(h.id))
+          .toList();
+
       if (mounted) {
         setState(() {
-          _harvestList = res.data ?? <HarvestItem>[];
+          _harvestList = verifiedUnused;
           _isLoadingHarvest = false;
+          if (_selectedHarvest != null &&
+              !verifiedUnused.any((h) => h.id == _selectedHarvest!.id)) {
+            _selectedHarvest = null;
+          }
           if (_selectedHarvest == null && _harvestList.isNotEmpty) {
             _onSelectHarvest(_harvestList.first);
           }
@@ -221,8 +235,6 @@ class _LayarFormProdukState extends State<LayarFormProduk> {
     _namaController.dispose();
     _deskripsiController.dispose();
     _hargaController.dispose();
-    _hargaMinController.dispose();
-    _hargaMaxController.dispose();
     _stokController.dispose();
     super.dispose();
   }
@@ -271,39 +283,30 @@ class _LayarFormProdukState extends State<LayarFormProduk> {
   Future<void> _saveProduk() async {
     if (!_formKey.currentState!.validate()) return;
 
-    if (_jenisHarga == 'rentang') {
-      final min = CurrencyInputFormatter.parse(_hargaMinController.text);
-      final max = CurrencyInputFormatter.parse(_hargaMaxController.text);
-      if (min > max) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Harga minimum tidak boleh melebihi harga maksimum!'),
-            backgroundColor: WarnaAplikasi.errorRedDark,
-          ),
-        );
-        return;
-      }
+    if (widget.produkToEdit == null && _selectedHarvest == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Pilih catatan panen yang sudah disetujui pengurus terlebih dahulu.'),
+          backgroundColor: WarnaAplikasi.errorRedDark,
+        ),
+      );
+      return;
     }
 
     setState(() => _isLoading = true);
 
     try {
       final payload = <String, dynamic>{
+        if (widget.produkToEdit == null && _selectedHarvest != null) 'id_panen': _selectedHarvest!.id,
         'nama_produk': _namaController.text.trim(),
         'id_komoditas': _selectedKomoditasId,
         'deskripsi': _deskripsiController.text.trim(),
-        'jenis_harga': _jenisHarga,
+        'jenis_harga': 'tetap',
+        'harga': CurrencyInputFormatter.parse(_hargaController.text),
         'satuan': _satuan,
         'stok_fisik': double.tryParse(_stokController.text.trim()) ?? 0,
         'status': _status,
       };
-
-      if (_jenisHarga == 'rentang') {
-        payload['harga_min'] = CurrencyInputFormatter.parse(_hargaMinController.text);
-        payload['harga_max'] = CurrencyInputFormatter.parse(_hargaMaxController.text);
-      } else {
-        payload['harga'] = CurrencyInputFormatter.parse(_hargaController.text);
-      }
 
       if (widget.produkToEdit == null) {
         // Tambah baru
@@ -728,7 +731,7 @@ class _LayarFormProdukState extends State<LayarFormProduk> {
 
               // Pilihan Sumber Catatan Panen (Jika membuat produk baru)
               if (widget.produkToEdit == null) ...[
-                Text('Sumber Catatan Panen', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: titleColor)),
+                Text('Sumber Catatan Panen (Terverifikasi) *', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: titleColor)),
                 const SizedBox(height: 6),
                 InkWell(
                   onTap: _showHarvestPickerModal,
@@ -943,12 +946,7 @@ class _LayarFormProdukState extends State<LayarFormProduk> {
                         onTap: () {
                           setState(() {
                             final acuan = _marketPriceRecommendation!;
-                            if (_jenisHarga == 'tetap') {
-                              _hargaController.text = CurrencyInputFormatter.format(acuan);
-                            } else {
-                              _hargaMinController.text = CurrencyInputFormatter.format(acuan);
-                              _hargaMaxController.text = CurrencyInputFormatter.format(acuan * 1.15);
-                            }
+                            _hargaController.text = CurrencyInputFormatter.format(acuan);
                           });
                           ScaffoldMessenger.of(context).showSnackBar(
                             const SnackBar(
@@ -980,139 +978,21 @@ class _LayarFormProdukState extends State<LayarFormProduk> {
                 ),
               ],
 
-              // Toggle Jenis Harga
-              Row(
-                children: [
-                  Expanded(
-                    child: InkWell(
-                      onTap: () => setState(() => _jenisHarga = 'tetap'),
-                      borderRadius: BorderRadius.circular(12),
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(vertical: 10),
-                        alignment: Alignment.center,
-                        decoration: BoxDecoration(
-                          color: _jenisHarga == 'tetap'
-                              ? (isDark ? const Color(0xFF283A2E) : WarnaAplikasi.greenLight)
-                              : Colors.transparent,
-                          borderRadius: BorderRadius.circular(12),
-                          border: Border.all(
-                            color: _jenisHarga == 'tetap' ? WarnaAplikasi.primary : borderColor,
-                          ),
-                        ),
-                        child: Text(
-                          'Harga Tetap',
-                          style: TextStyle(
-                            fontSize: 12.5,
-                            fontWeight: _jenisHarga == 'tetap' ? FontWeight.w700 : FontWeight.w500,
-                            color: _jenisHarga == 'tetap'
-                                ? (isDark ? const Color(0xFF81C784) : WarnaAplikasi.primary)
-                                : (isDark ? const Color(0xFFA0B3A6) : WarnaAplikasi.textGray),
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: InkWell(
-                      onTap: () => setState(() => _jenisHarga = 'rentang'),
-                      borderRadius: BorderRadius.circular(12),
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(vertical: 10),
-                        alignment: Alignment.center,
-                        decoration: BoxDecoration(
-                          color: _jenisHarga == 'rentang'
-                              ? (isDark ? const Color(0xFF283A2E) : WarnaAplikasi.greenLight)
-                              : Colors.transparent,
-                          borderRadius: BorderRadius.circular(12),
-                          border: Border.all(
-                            color: _jenisHarga == 'rentang' ? WarnaAplikasi.primary : borderColor,
-                          ),
-                        ),
-                        child: Text(
-                          'Rentang Harga',
-                          style: TextStyle(
-                            fontSize: 12.5,
-                            fontWeight: _jenisHarga == 'rentang' ? FontWeight.w700 : FontWeight.w500,
-                            color: _jenisHarga == 'rentang'
-                                ? (isDark ? const Color(0xFF81C784) : WarnaAplikasi.primary)
-                                : (isDark ? const Color(0xFFA0B3A6) : WarnaAplikasi.textGray),
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
+              Text('Harga Tetap (Rp) *', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: titleColor)),
+              const SizedBox(height: 6),
+              TextFormField(
+                controller: _hargaController,
+                keyboardType: TextInputType.number,
+                inputFormatters: [CurrencyInputFormatter()],
+                style: TextStyle(color: isDark ? const Color(0xFFF1F5F2) : WarnaAplikasi.textDark),
+                decoration: _inputDecoration(hint: 'Misal: 15.000', prefixText: 'Rp ', context: context),
+                validator: (v) {
+                  if (v == null || v.trim().isEmpty) {
+                    return 'Harga tetap wajib diisi';
+                  }
+                  return null;
+                },
               ),
-              const SizedBox(height: 16),
-
-              if (_jenisHarga == 'tetap') ...[
-                Text('Harga Tetap (Rp) *', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: titleColor)),
-                const SizedBox(height: 6),
-                TextFormField(
-                  controller: _hargaController,
-                  keyboardType: TextInputType.number,
-                  inputFormatters: [CurrencyInputFormatter()],
-                  style: TextStyle(color: isDark ? const Color(0xFFF1F5F2) : WarnaAplikasi.textDark),
-                  decoration: _inputDecoration(hint: 'Misal: 15.000', prefixText: 'Rp ', context: context),
-                  validator: (v) {
-                    if (_jenisHarga == 'tetap' && (v == null || v.trim().isEmpty)) {
-                      return 'Harga tetap wajib diisi';
-                    }
-                    return null;
-                  },
-                ),
-              ] else ...[
-                Row(
-                  children: [
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text('Harga Min (Rp) *', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: titleColor)),
-                          const SizedBox(height: 6),
-                          TextFormField(
-                            controller: _hargaMinController,
-                            keyboardType: TextInputType.number,
-                            inputFormatters: [CurrencyInputFormatter()],
-                            style: TextStyle(color: isDark ? const Color(0xFFF1F5F2) : WarnaAplikasi.textDark),
-                            decoration: _inputDecoration(hint: '12.000', prefixText: 'Rp ', context: context),
-                            validator: (v) {
-                              if (_jenisHarga == 'rentang' && (v == null || v.trim().isEmpty)) {
-                                return 'Min wajib diisi';
-                              }
-                              return null;
-                            },
-                          ),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text('Harga Max (Rp) *', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: titleColor)),
-                          const SizedBox(height: 6),
-                          TextFormField(
-                            controller: _hargaMaxController,
-                            keyboardType: TextInputType.number,
-                            inputFormatters: [CurrencyInputFormatter()],
-                            style: TextStyle(color: isDark ? const Color(0xFFF1F5F2) : WarnaAplikasi.textDark),
-                            decoration: _inputDecoration(hint: '15.000', prefixText: 'Rp ', context: context),
-                            validator: (v) {
-                              if (_jenisHarga == 'rentang' && (v == null || v.trim().isEmpty)) {
-                                return 'Max wajib diisi';
-                              }
-                              return null;
-                            },
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-              ],
             ],
           ),
         );
@@ -1153,13 +1033,20 @@ class _LayarFormProdukState extends State<LayarFormProduk> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text('Stok Manual *', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: titleColor)),
+                        Text(
+                          widget.produkToEdit == null ? 'Stok Otomatis (dari Panen) *' : 'Stok Manual *',
+                          style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: titleColor),
+                        ),
                         const SizedBox(height: 6),
                         TextFormField(
                           controller: _stokController,
+                          readOnly: widget.produkToEdit == null,
                           keyboardType: TextInputType.number,
                           style: TextStyle(color: isDark ? const Color(0xFFF1F5F2) : WarnaAplikasi.textDark),
-                          decoration: _inputDecoration(hint: 'Misal: 100', context: context),
+                          decoration: _inputDecoration(
+                            hint: widget.produkToEdit == null ? 'Otomatis dari panen' : 'Misal: 100',
+                            context: context,
+                          ),
                           validator: (v) => v == null || v.trim().isEmpty ? 'Stok wajib diisi' : null,
                         ),
                       ],

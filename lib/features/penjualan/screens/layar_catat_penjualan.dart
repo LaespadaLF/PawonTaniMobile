@@ -3,7 +3,6 @@ import 'package:pawon_mobile/core/theme/warna_aplikasi.dart';
 import 'package:pawon_mobile/core/utils/currency_input_formatter.dart';
 import 'package:pawon_mobile/core/widgets/pawon_form_header.dart';
 import 'package:pawon_mobile/features/panen/models/item_panen.dart';
-import 'package:pawon_mobile/features/panen/services/panen_api_service.dart';
 import 'package:pawon_mobile/features/penjualan/models/item_produk_saya.dart';
 import 'package:pawon_mobile/features/penjualan/services/marketplace_penjualan_api_service.dart';
 
@@ -34,31 +33,26 @@ class _RecordSaleScreenState extends State<RecordSaleScreen> {
   bool _isLoading = false;
 
   final _apiService = MarketplacePenjualanApiService();
-  final _panenService = PanenApiService();
 
-  List<HarvestItem> _harvestList = [];
-  HarvestItem? _selectedHarvest;
-  bool _isLoadingHarvest = false;
+  List<ItemProdukSaya> _produkList = [];
+  ItemProdukSaya? _selectedProduct;
+  bool _isLoadingProduk = false;
+
+  ItemProdukSaya? get _activeProduct => widget.sourceProduct ?? _selectedProduct;
 
   @override
   void initState() {
     super.initState();
     final p = widget.sourceProduct;
-    final h = widget.initialHarvest;
-    _selectedHarvest = h;
 
     _namaProdukController = TextEditingController(
-      text: p?.namaProduk ?? (h != null ? '${h.displayKomoditas} - ${h.title}' : ''),
+      text: p?.namaProduk ?? '',
     );
     _volumeController = TextEditingController(
-      text: p != null
-          ? '10'
-          : (h != null ? (h.weightKg > 0 ? h.weightKg.toStringAsFixed(0) : '100') : '100'),
+      text: p != null ? '10' : '',
     );
     _hargaSatuanController = TextEditingController(
-      text: p != null
-          ? CurrencyInputFormatter.format(p.harga)
-          : (h != null && h.pricePerKg > 0 ? CurrencyInputFormatter.format(h.pricePerKg) : '15.000'),
+      text: p != null ? CurrencyInputFormatter.format(p.harga) : '',
     );
     _namaPembeliController = TextEditingController(text: 'Pelanggan WhatsApp');
     _teleponPembeliController = TextEditingController();
@@ -66,42 +60,45 @@ class _RecordSaleScreenState extends State<RecordSaleScreen> {
     _catatanController = TextEditingController();
 
     if (widget.sourceProduct == null) {
-      _fetchHarvestList();
+      _fetchProdukList();
     }
   }
 
-  Future<void> _fetchHarvestList() async {
-    setState(() => _isLoadingHarvest = true);
+  Future<void> _fetchProdukList() async {
+    setState(() => _isLoadingProduk = true);
     try {
-      final res = await _panenService.getPanenList();
+      final res = await _apiService.getProdukSayaList();
+      final list = (res.data ?? <ItemProdukSaya>[])
+          .where((p) => p.stokTersedia > 0 && p.status != 'diarsipkan' && p.status != 'tidak_aktif')
+          .toList();
       if (mounted) {
         setState(() {
-          _harvestList = res.data ?? <HarvestItem>[];
-          _isLoadingHarvest = false;
-          if (_selectedHarvest == null && _harvestList.isNotEmpty) {
-            _onSelectHarvest(_harvestList.first);
+          _produkList = list;
+          _isLoadingProduk = false;
+          if (_selectedProduct == null && _produkList.isNotEmpty) {
+            _onSelectProduct(_produkList.first);
           }
         });
       }
     } catch (_) {
       if (mounted) {
         setState(() {
-          _harvestList = <HarvestItem>[];
-          _isLoadingHarvest = false;
+          _produkList = <ItemProdukSaya>[];
+          _isLoadingProduk = false;
         });
       }
     }
   }
 
-  void _onSelectHarvest(HarvestItem h) {
+  void _onSelectProduct(ItemProdukSaya p) {
     setState(() {
-      _selectedHarvest = h;
-      _namaProdukController.text = '${h.displayKomoditas} - ${h.title}';
-      if (h.weightKg > 0) {
-        _volumeController.text = h.weightKg.toStringAsFixed(0);
+      _selectedProduct = p;
+      _namaProdukController.text = p.namaProduk;
+      if (p.stokTersedia > 0) {
+        _volumeController.text = p.stokTersedia >= 10 ? '10' : p.stokTersedia.toStringAsFixed(0);
       }
-      if (h.pricePerKg > 0) {
-        _hargaSatuanController.text = CurrencyInputFormatter.format(h.pricePerKg);
+      if (p.harga > 0) {
+        _hargaSatuanController.text = CurrencyInputFormatter.format(p.harga);
       }
     });
   }
@@ -137,16 +134,25 @@ class _RecordSaleScreenState extends State<RecordSaleScreen> {
   Future<void> _submitPenjualan() async {
     if (!_formKey.currentState!.validate()) return;
 
-    if (widget.sourceProduct != null) {
-      if (_volume > widget.sourceProduct!.stokTersedia) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('Jumlah penjualan melebihi stok tersedia (${widget.sourceProduct!.stokTersedia} ${widget.sourceProduct!.satuan})!'),
-            backgroundColor: WarnaAplikasi.errorRedDark,
-          ),
-        );
-        return;
-      }
+    final prod = _activeProduct;
+    if (prod == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Pilih produk dari Marketplace terlebih dahulu. Tambahkan produk jika belum tersedia.'),
+          backgroundColor: WarnaAplikasi.errorRedDark,
+        ),
+      );
+      return;
+    }
+
+    if (_volume > prod.stokTersedia) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Jumlah penjualan melebihi stok tersedia (${prod.stokTersedia} ${prod.satuan})!'),
+          backgroundColor: WarnaAplikasi.errorRedDark,
+        ),
+      );
+      return;
     }
 
     if (_tipePembayaran == 'dp') {
@@ -174,14 +180,14 @@ class _RecordSaleScreenState extends State<RecordSaleScreen> {
 
     try {
       final payload = <String, dynamic>{
-        if (widget.sourceProduct != null) 'id_produk': widget.sourceProduct!.idProduk,
-        if (widget.sourceProduct?.idKomoditas != null) 'id_komoditas': widget.sourceProduct!.idKomoditas,
-        if (_selectedHarvest != null) 'id_panen': _selectedHarvest!.id,
+        'id_produk': prod.idProduk,
+        if (prod.idKomoditas != null) 'id_komoditas': prod.idKomoditas,
+        if (prod.idPanen != null) 'id_panen': prod.idPanen,
         'nama_produk': _namaProdukController.text.trim(),
         'nama_pembeli': _namaPembeliController.text.trim(),
         'no_telepon_pembeli': _teleponPembeliController.text.trim().isNotEmpty ? _teleponPembeliController.text.trim() : null,
         'jumlah': _volume,
-        'satuan': widget.sourceProduct?.satuan ?? 'kg',
+        'satuan': prod.satuan,
         'harga_satuan': _hargaSatuan,
         'nominal_dibayar': _tipePembayaran == 'lunas' ? _totalHarga : _nominalDp,
         'status_pembayaran': _tipePembayaran == 'lunas' ? 'lunas' : 'dp',
@@ -339,12 +345,12 @@ class _RecordSaleScreenState extends State<RecordSaleScreen> {
           ),
           const SizedBox(height: 14),
 
-          // Pilihan Catatan Panen Sumber (Jika tidak dari produk katalog marketplace)
+          // Pilihan Produk Marketplace Sumber (Jika tidak dibuka langsung dari kartu produk)
           if (widget.sourceProduct == null) ...[
-            Text('Sumber Catatan Panen *', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: labelColor)),
+            Text('Sumber Produk Marketplace *', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: labelColor)),
             const SizedBox(height: 6),
             InkWell(
-              onTap: _showHarvestPicker,
+              onTap: _showProductPicker,
               borderRadius: BorderRadius.circular(12),
               child: Container(
                 padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
@@ -361,7 +367,7 @@ class _RecordSaleScreenState extends State<RecordSaleScreen> {
                         color: WarnaAplikasi.primary.withValues(alpha: 0.12),
                         borderRadius: BorderRadius.circular(8),
                       ),
-                      child: const Icon(Icons.eco_rounded, size: 18, color: WarnaAplikasi.primary),
+                      child: const Icon(Icons.storefront_rounded, size: 18, color: WarnaAplikasi.primary),
                     ),
                     const SizedBox(width: 12),
                     Expanded(
@@ -369,9 +375,9 @@ class _RecordSaleScreenState extends State<RecordSaleScreen> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            _selectedHarvest != null
-                                ? '${_selectedHarvest!.displayKomoditas} - ${_selectedHarvest!.title}'
-                                : (_isLoadingHarvest ? 'Memuat daftar panen...' : 'Pilih dari catatan panen'),
+                            _selectedProduct != null
+                                ? _selectedProduct!.namaProduk
+                                : (_isLoadingProduk ? 'Memuat daftar produk...' : 'Pilih produk dari Marketplace'),
                             style: TextStyle(
                               fontSize: 13,
                               fontWeight: FontWeight.w700,
@@ -380,9 +386,11 @@ class _RecordSaleScreenState extends State<RecordSaleScreen> {
                           ),
                           const SizedBox(height: 2),
                           Text(
-                            _selectedHarvest != null
-                                ? 'Kode: ${_selectedHarvest!.harvestCode} • Berat: ${_selectedHarvest!.weightKg} Kg • ${_selectedHarvest!.date}'
-                                : 'Pilih hasil panen yang akan dijual',
+                            _selectedProduct != null
+                                ? 'Stok tersedia: ${_selectedProduct!.stokTersedia} ${_selectedProduct!.satuan} • ${_selectedProduct!.hargaFormatted}'
+                                : (_produkList.isEmpty && !_isLoadingProduk
+                                    ? 'Belum ada produk berstok. Tambahkan di Tambah Produk dulu.'
+                                    : 'Pilih produk marketplace yang akan dijual'),
                             style: TextStyle(
                               fontSize: 11,
                               color: isDark ? const Color(0xFFA0B3A6) : WarnaAplikasi.textMedium,
@@ -732,7 +740,7 @@ class _RecordSaleScreenState extends State<RecordSaleScreen> {
     );
   }
 
-  void _showHarvestPicker() {
+  void _showProductPicker() {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final bgColor = isDark ? const Color(0xFF1D2420) : Colors.white;
     final titleColor = isDark ? const Color(0xFFF1F5F2) : WarnaAplikasi.textDark;
@@ -766,7 +774,7 @@ class _RecordSaleScreenState extends State<RecordSaleScreen> {
                 Row(
                   children: [
                     Text(
-                      'Pilih Catatan Panen',
+                      'Pilih Produk Marketplace',
                       style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: titleColor),
                     ),
                     const SizedBox(width: 8),
@@ -777,19 +785,19 @@ class _RecordSaleScreenState extends State<RecordSaleScreen> {
                         borderRadius: BorderRadius.circular(6),
                       ),
                       child: const Text(
-                        'Hasil Tani Riil',
+                        'Stok Tersedia',
                         style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: WarnaAplikasi.primary),
                       ),
                     ),
                   ],
                 ),
                 const SizedBox(height: 12),
-                if (_harvestList.isEmpty)
+                if (_produkList.isEmpty)
                   Padding(
                     padding: const EdgeInsets.symmetric(vertical: 24),
                     child: Center(
                       child: Text(
-                        'Belum ada catatan panen yang tersedia.',
+                        'Belum ada produk berstok di Marketplace.\nSilakan tambahkan produk dari catatan panen terlebih dahulu.',
                         style: TextStyle(fontSize: 13, color: subtitleColor),
                         textAlign: TextAlign.center,
                       ),
@@ -799,10 +807,10 @@ class _RecordSaleScreenState extends State<RecordSaleScreen> {
                   Flexible(
                     child: ListView.builder(
                       shrinkWrap: true,
-                      itemCount: _harvestList.length,
+                      itemCount: _produkList.length,
                       itemBuilder: (ctx, idx) {
-                        final harvest = _harvestList[idx];
-                        final isSelected = _selectedHarvest?.id == harvest.id;
+                        final prod = _produkList[idx];
+                        final isSelected = _selectedProduct?.idProduk == prod.idProduk;
                         return ListTile(
                           contentPadding: EdgeInsets.zero,
                           leading: Container(
@@ -811,19 +819,19 @@ class _RecordSaleScreenState extends State<RecordSaleScreen> {
                               color: isDark ? const Color(0xFF283A2E) : WarnaAplikasi.greenLight,
                               borderRadius: BorderRadius.circular(10),
                             ),
-                            child: const Icon(Icons.eco_rounded, color: WarnaAplikasi.primary),
+                            child: const Icon(Icons.storefront_rounded, color: WarnaAplikasi.primary),
                           ),
                           title: Text(
-                            '${harvest.displayKomoditas} - ${harvest.title}',
+                            prod.namaProduk,
                             style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700, color: titleColor),
                           ),
                           subtitle: Text(
-                            '${harvest.harvestCode} • ${harvest.weightKg} Kg • ${harvest.date}',
+                            'Stok: ${prod.stokTersedia} ${prod.satuan} • ${prod.hargaFormatted}',
                             style: TextStyle(fontSize: 11.5, color: subtitleColor),
                           ),
                           trailing: isSelected ? const Icon(Icons.check_circle, color: WarnaAplikasi.primary) : null,
                           onTap: () {
-                            _onSelectHarvest(harvest);
+                            _onSelectProduct(prod);
                             Navigator.pop(ctx);
                           },
                         );
