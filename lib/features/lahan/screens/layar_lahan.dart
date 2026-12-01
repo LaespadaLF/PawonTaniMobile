@@ -22,6 +22,7 @@ class LandScreen extends StatefulWidget {
 
 class _LandScreenState extends State<LandScreen> {
   int _selectedFilterIndex = 0;
+  String _selectedOwnershipFilter = 'Semua';
   bool _isSortNewest = true;
   List<ItemLahan> _ItemLahans = [];
   bool _isLoading = true;
@@ -31,6 +32,15 @@ class _LandScreenState extends State<LandScreen> {
   int? _totalPlots;
   final ScrollController _scrollController = ScrollController();
   String? _errorMessage;
+
+  static const List<String> _ownershipFilters = [
+    'Semua',
+    'Milik Sendiri',
+    'Sewa',
+    'Garap',
+    'Bagi Hasil',
+    'Lainnya',
+  ];
 
   List<ItemLahan> get _displayedLahans {
     List<ItemLahan> list = List.from(_ItemLahans);
@@ -45,6 +55,15 @@ class _LandScreenState extends State<LandScreen> {
     } else if (_selectedFilterIndex == 3) {
       // Istirahat
       list = list.where((item) => item.status == StatusLahan.istirahat).toList();
+    }
+
+    // Filter berdasarkan status kepemilikan / penguasaan lahan
+    if (_selectedOwnershipFilter != 'Semua') {
+      list = list
+          .where((item) =>
+              item.statusPenguasaan.toLowerCase().trim() ==
+              _selectedOwnershipFilter.toLowerCase())
+          .toList();
     }
 
     // Sorting (Terbaru vs Terlama)
@@ -568,7 +587,69 @@ class _LandScreenState extends State<LandScreen> {
                             }),
                           ),
                         ),
-                        const SizedBox(height: 20),
+                        const SizedBox(height: 10),
+
+                        // Filter Chips Kepemilikan Lahan
+                        SingleChildScrollView(
+                          scrollDirection: Axis.horizontal,
+                          physics: const BouncingScrollPhysics(),
+                          child: Row(
+                            children: [
+                              Padding(
+                                padding: const EdgeInsets.only(right: 8),
+                                child: Text(
+                                  'Kepemilikan:',
+                                  style: TextStyle(
+                                    fontSize: 11.5,
+                                    fontWeight: FontWeight.w600,
+                                    color: subtitleColor,
+                                  ),
+                                ),
+                              ),
+                              ..._ownershipFilters.map((ownership) {
+                                final isSelected = _selectedOwnershipFilter == ownership;
+                                return Padding(
+                                  padding: const EdgeInsets.only(right: 8),
+                                  child: InkWell(
+                                    onTap: () {
+                                      setState(() {
+                                        _selectedOwnershipFilter = ownership;
+                                      });
+                                    },
+                                    borderRadius: BorderRadius.circular(20),
+                                    child: AnimatedContainer(
+                                      duration: const Duration(milliseconds: 200),
+                                      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
+                                      decoration: BoxDecoration(
+                                        color: isSelected
+                                            ? WarnaAplikasi.primary
+                                            : (isDark ? const Color(0xFF1D2420) : Colors.transparent),
+                                        borderRadius: BorderRadius.circular(20),
+                                        border: Border.all(
+                                          color: isSelected
+                                              ? WarnaAplikasi.primary
+                                              : (isDark ? const Color(0xFF28332C) : WarnaAplikasi.border),
+                                          width: 1,
+                                        ),
+                                      ),
+                                      child: Text(
+                                        ownership,
+                                        style: TextStyle(
+                                          fontSize: 12,
+                                          fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
+                                          color: isSelected
+                                              ? Colors.white
+                                              : (isDark ? const Color(0xFFA0B3A6) : WarnaAplikasi.textGray),
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                );
+                              }),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(height: 18),
 
                         // List Header
                         Row(
@@ -679,7 +760,8 @@ class _LandScreenState extends State<LandScreen> {
                                 const Icon(Icons.filter_list_off_rounded, size: 40, color: WarnaAplikasi.textGray),
                                 const SizedBox(height: 12),
                                 Text(
-                                  'Tidak ada lahan dengan filter "${filterChips[_selectedFilterIndex]}".',
+                                  'Tidak ada lahan yang sesuai dengan filter "${filterChips[_selectedFilterIndex]}"${_selectedOwnershipFilter != 'Semua' ? ' & "$_selectedOwnershipFilter"' : ''}.',
+                                  textAlign: TextAlign.center,
                                   style: const TextStyle(color: WarnaAplikasi.textGray),
                                 ),
                               ],
@@ -766,20 +848,28 @@ class _LandScreenState extends State<LandScreen> {
                                         crossAxisAlignment: CrossAxisAlignment.start,
                                         mainAxisAlignment: MainAxisAlignment.center,
                                         children: [
-                                          Container(
-                                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                                            decoration: BoxDecoration(
-                                              color: tagColor,
-                                              borderRadius: BorderRadius.circular(10),
-                                            ),
-                                            child: Row(
-                                              mainAxisSize: MainAxisSize.min,
-                                              children: [
-                                                Container(width: 6, height: 6, decoration: BoxDecoration(color: dotColor, shape: BoxShape.circle)),
-                                                const SizedBox(width: 4),
-                                                Text(tagText, style: TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: tagTextColor)),
-                                              ],
-                                            ),
+                                          Wrap(
+                                            spacing: 6,
+                                            runSpacing: 4,
+                                            crossAxisAlignment: WrapCrossAlignment.center,
+                                            children: [
+                                              Container(
+                                                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                                                decoration: BoxDecoration(
+                                                  color: tagColor,
+                                                  borderRadius: BorderRadius.circular(10),
+                                                ),
+                                                child: Row(
+                                                  mainAxisSize: MainAxisSize.min,
+                                                  children: [
+                                                    Container(width: 6, height: 6, decoration: BoxDecoration(color: dotColor, shape: BoxShape.circle)),
+                                                    const SizedBox(width: 4),
+                                                    Text(tagText, style: TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: tagTextColor)),
+                                                  ],
+                                                ),
+                                              ),
+                                              _buildOwnershipBadge(item.statusPenguasaan, isDark),
+                                            ],
                                           ),
                                           const SizedBox(height: 5),
                                           Text(
@@ -1017,5 +1107,55 @@ class _LandScreenState extends State<LandScreen> {
       ),
     ),
   );
+  }
+
+  Widget _buildOwnershipBadge(String statusPenguasaan, bool isDark) {
+    final label = statusPenguasaan.trim().isEmpty ? 'Milik Sendiri' : statusPenguasaan.trim();
+    final lower = label.toLowerCase();
+
+    Color bgColor;
+    Color textColor;
+    IconData icon;
+
+    if (lower.contains('milik')) {
+      bgColor = isDark ? const Color(0xFF1E322A) : const Color(0xFFE6F4EA);
+      textColor = isDark ? const Color(0xFF81C784) : const Color(0xFF1E6F3D);
+      icon = Icons.verified_user_outlined;
+    } else if (lower.contains('sewa')) {
+      bgColor = isDark ? const Color(0xFF332A1A) : const Color(0xFFFFF4E5);
+      textColor = isDark ? const Color(0xFFFFB74D) : const Color(0xFFB76E00);
+      icon = Icons.assignment_outlined;
+    } else if (lower.contains('garap') || lower.contains('bagi')) {
+      bgColor = isDark ? const Color(0xFF1D2B3A) : const Color(0xFFE8F1FB);
+      textColor = isDark ? const Color(0xFF64B5F6) : const Color(0xFF1967D2);
+      icon = Icons.handshake_outlined;
+    } else {
+      bgColor = isDark ? const Color(0xFF282D2A) : const Color(0xFFF1F3F4);
+      textColor = isDark ? const Color(0xFFB0BEC5) : const Color(0xFF5F6368);
+      icon = Icons.label_outline;
+    }
+
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+      decoration: BoxDecoration(
+        color: bgColor,
+        borderRadius: BorderRadius.circular(10),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: 11, color: textColor),
+          const SizedBox(width: 4),
+          Text(
+            label,
+            style: TextStyle(
+              fontSize: 10,
+              fontWeight: FontWeight.w700,
+              color: textColor,
+            ),
+          ),
+        ],
+      ),
+    );
   }
 }
